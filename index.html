@@ -5,388 +5,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SCORE MASTER</title>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-:root{
-  --bg:#0b1020;--panel:#151d32;--panel2:#1d2942;
-  --text:#f4f7ff;--muted:#9ba9c4;--green:#16c784;
-  --red:#f04452;--blue:#5487ff;--gold:#ffc857;
-}
+:root{--bg:#0b1020;--panel:#151d32;--panel2:#1d2942;--text:#f5f7ff;--muted:#9eabc4;--blue:#5687ff;--green:#25c58a;--red:#ff6474;--gold:#ffc857}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:'Kanit',sans-serif;min-height:100vh;
-}
-button,input{font:inherit}
-button{cursor:pointer;border:0}
-header{
-  padding:18px 20px;display:flex;align-items:center;
-  justify-content:space-between;gap:12px;
-  background:#111a2d;border-bottom:1px solid #28334c;
-  position:sticky;top:0;z-index:10;
-}
-.logo{font-size:23px;font-weight:800;letter-spacing:1px}
-.logo span{color:var(--green)}
-.header-actions{display:flex;gap:8px;flex-wrap:wrap}
-.small-btn{
-  padding:9px 14px;border-radius:10px;
-  color:white;background:#283651;font-size:14px;
-}
-.container{max-width:1100px;margin:auto;padding:22px 16px 60px}
-.page{display:none}
-.page.active{display:block}
-.hero{text-align:center;padding:28px 10px 20px}
-.hero h1{font-size:clamp(30px,7vw,48px);margin:0;font-weight:800}
-.hero p{color:var(--muted);margin:6px 0}
-.card{
-  background:var(--panel);border:1px solid #283651;
-  border-radius:20px;padding:20px;margin-bottom:18px;
-}
-.card h2,.card h3{margin-top:0}
-.input{
-  width:100%;padding:15px 16px;border-radius:12px;
-  background:#0e1729;border:1px solid #34425f;
-  color:white;outline:none;font-size:17px;
-}
-.input:focus{border-color:var(--blue)}
-.primary{
-  width:100%;padding:15px;border-radius:12px;
-  color:#071b15;background:var(--green);
-  font-size:18px;font-weight:700;margin-top:12px;
-}
-.primary:disabled{opacity:.5;cursor:not-allowed}
-.muted{color:var(--muted)}
-.notice{font-size:13px;color:var(--muted);margin-top:10px}
-.my-score{
-  text-align:center;padding:24px;
-  background:linear-gradient(135deg,#123c36,#17304a);
-  border:1px solid #286d60;border-radius:18px;
-}
-.my-score .number{
-  color:#55edb0;font-size:clamp(48px,12vw,76px);
-  font-weight:800;line-height:1.2;
-}
-.my-score .name{font-size:21px}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:12px;margin:18px 0;
-}
-.stat{
-  background:var(--panel2);border-radius:14px;
-  padding:15px;text-align:center;
-}
-.stat strong{display:block;font-size:26px}
-.stat span{font-size:12px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;min-width:400px}
-th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #2b3852}
-th{color:var(--muted);font-weight:500;font-size:13px}
-td{font-size:14px}
-.table-wrap{overflow-x:auto}
-.rank{font-weight:800;color:var(--gold)}
-.score{font-weight:700;color:var(--green)}
-.empty{text-align:center;padding:25px;color:var(--muted)}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.section-title h2{margin:0 0 14px}
-.admin-layout{display:grid;grid-template-columns:1fr;gap:18px}
-.pin-box{max-width:390px;margin:25px auto;text-align:center}
-.pin-dots{font-size:30px;letter-spacing:12px;min-height:50px;margin:15px}
-.keypad{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:10px;margin-top:18px;
-}
-.key{
-  min-height:75px;border-radius:15px;
-  background:#24324d;color:white;font-size:29px;font-weight:700;
-  border:1px solid #354768;
-}
-.key:active{transform:scale(.97);background:#3b527a}
-.key.action{font-size:18px;background:#34445f}
-.key.enter{background:var(--green);color:#06251a}
-.error{color:#ff727c;min-height:25px}
-.admin-top{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;flex-wrap:wrap;margin-bottom:15px;
-}
-.admin-stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:10px;margin-bottom:18px;
-}
-.admin-stat{
-  padding:15px;background:var(--panel2);
-  border-radius:14px;text-align:center;
-}
-.admin-stat strong{font-size:26px;display:block}
-.admin-stat span{font-size:12px;color:var(--muted)}
-.player-item{
-  background:#101a2d;border:1px solid #2b3a56;
-  border-radius:16px;padding:16px;margin:12px 0;
-}
-.player-head{
-  display:flex;justify-content:space-between;
-  gap:8px;align-items:center;flex-wrap:wrap;
-}
-.player-name{font-size:20px;font-weight:600}
-.player-id{font-size:11px;color:var(--muted)}
-.player-points{
-  font-size:35px;font-weight:800;color:var(--green);
-  text-align:center;padding:8px 0;
-}
-.big-controls{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.big-score-btn{
-  min-height:105px;border-radius:18px;
-  color:white;font-size:25px;font-weight:800;
-  display:flex;flex-direction:column;
-  justify-content:center;align-items:center;gap:4px;
-  box-shadow:0 5px 0 rgba(0,0,0,.2);
-}
-.big-score-btn span{font-size:15px;font-weight:500}
-.big-score-btn:active{transform:translateY(3px);box-shadow:none}
-.add{background:#128650}
-.subtract{background:#bd3443}
-.quick-controls{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:9px;margin-top:12px;
-}
-.quick{
-  min-height:60px;border-radius:13px;
-  color:white;background:#293a58;font-size:21px;font-weight:700;
-}
-.quick.plus{border:1px solid #168b60}
-.quick.minus{border:1px solid #b74752}
-.custom-row{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;
-  margin-top:14px;
-}
-.custom-row button{
-  min-height:58px;border-radius:12px;
-  color:white;font-size:18px;font-weight:700;
-}
-.custom-add{background:#128650}
-.custom-minus{background:#bd3443}
-.tools{
-  display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;
-}
-.tool-btn{
-  flex:1;min-width:100px;padding:12px;
-  background:#34445f;color:white;border-radius:10px;
-}
-.danger{background:#a52d3b}
-.search{margin-bottom:12px}
-.history-row{
-  padding:12px 4px;border-bottom:1px solid #2b3852;
-  font-size:13px;display:flex;justify-content:space-between;gap:12px;
-}
-.toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:#263650;color:white;padding:13px 20px;
-  border-radius:12px;z-index:100;display:none;
-  box-shadow:0 5px 25px #0008;max-width:90%;
-  text-align:center;
-}
-.toast.show{display:block}
-@media(min-width:760px){
-  .admin-layout{grid-template-columns:1fr 1fr}
-  .big-score-btn{min-height:125px;font-size:32px}
-  .container{padding-top:30px}
-}
-@media(max-width:480px){
-  header{padding:13px}
-  .logo{font-size:19px}
-  .container{padding:15px 11px 45px}
-  .card{padding:15px}
-  .stats,.admin-stats{gap:7px}
-  .stat,.admin-stat{padding:10px 5px}
-  .stat strong,.admin-stat strong{font-size:21px}
-  .key{min-height:68px}
-  .big-score-btn{min-height:100px;font-size:24px}
-}
+body{margin:0;background:linear-gradient(145deg,#0b1020,#111b31);color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;background:#111a2e;border-bottom:1px solid #293650}
+header h1{margin:0;font-size:30px;letter-spacing:2px}
+header p{margin:7px 0 0;color:var(--muted)}
+main{max-width:900px;margin:22px auto;padding:0 14px 50px}
+.panel{background:var(--panel);border:1px solid #293650;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px #0002}
+h2{font-size:20px;margin:0 0 15px}
+input,button{font:inherit}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid #394968;background:#0d1528;color:white;margin:7px 0 12px;outline:none}
+button{border:0;border-radius:12px;padding:13px 16px;font-weight:bold;cursor:pointer;color:white;background:var(--blue)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{width:100%;font-size:17px}
+.green{background:var(--green);color:#06271c}
+.red{background:var(--red);color:#330810}
+.gray{background:#35435f}
+.gold{background:var(--gold);color:#352400}
+.small{padding:8px 11px;font-size:13px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.scorebox{text-align:center;padding:20px;background:linear-gradient(135deg,#233d72,#172747);border-radius:16px;margin-top:12px}
+.scorebox strong{display:block;font-size:48px;color:#fff}
+.scorebox span{color:#c9d8ff}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #293650}
+th{color:var(--muted);font-size:13px}
+td:last-child,th:last-child{text-align:right}
+.rank{color:var(--gold);font-weight:bold}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.admin-grid button{font-size:20px;min-height:65px}
+.admin-grid .minus{background:#9e3548}
+.admin-grid .plus{background:#167c61}
+.admin-grid .wide{grid-column:span 2}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:360px;margin:14px auto}
+.keypad button{font-size:25px;min-height:65px;background:#293957}
+.keypad button:last-child{background:var(--blue)}
+.pin-display{text-align:center;font-size:30px;letter-spacing:12px;padding:13px;background:#0d1528;border-radius:12px}
+.player-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.player-row b{overflow-wrap:anywhere}
+.notice{padding:12px;border-radius:10px;background:#263653;color:#dce7ff;font-size:13px;margin-top:12px}
+@media(max-width:520px){header h1{font-size:25px}.panel{padding:14px}.admin-grid{grid-template-columns:repeat(2,1fr)}.admin-grid button{min-height:60px}.row{flex-wrap:wrap}th,td{padding:10px 5px;font-size:13px}}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">SCORE <span>MASTER</span></div>
-  <div class="header-actions">
-    <button class="small-btn" onclick="showPage('home')">หน้าผู้เล่น</button>
-    <button class="small-btn" onclick="openAdmin()">แอดมิน</button>
-  </div>
+<h1>🏆 SCORE MASTER</h1>
+<p>ระบบจัดการคะแนนและจัดอันดับผู้เล่น</p>
 </header>
-
-<div class="container">
-
-<!-- PLAYER PAGE -->
-<section id="home" class="page active">
-  <div class="hero">
-    <h1>SCORE MASTER</h1>
-    <p>ระบบลงทะเบียนและจัดอันดับคะแนน</p>
-  </div>
-
-  <div id="registerCard" class="card">
-    <h2>ลงทะเบียนผู้เล่น</h2>
-    <p class="muted">กรอกชื่อเพื่อเข้าร่วมกิจกรรม</p>
-    <input id="playerName" class="input" maxlength="35"
-      placeholder="กรอกชื่อผู้เล่น">
-    <button id="registerBtn" class="primary" onclick="registerPlayer()">
-      ลงทะเบียน
-    </button>
-    <div class="notice">ไม่ต้องใช้รหัสผ่าน</div>
-  </div>
-
-  <div id="myPlayerCard" class="card" style="display:none">
-    <div class="my-score">
-      <div class="name" id="myName">ผู้เล่น</div>
-      <div class="muted">คะแนนของคุณ</div>
-      <div class="number" id="myPoints">0</div>
-      <div class="muted" id="myId"></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><strong id="myRank">-</strong><span>อันดับ</span></div>
-      <div class="stat"><strong id="totalPlayers">0</strong><span>ผู้เล่นทั้งหมด</span></div>
-      <div class="stat"><strong id="myHistoryCount">0</strong><span>รายการของฉัน</span></div>
-    </div>
-    <button class="small-btn" onclick="logoutPlayer()">ออกจากผู้เล่นนี้</button>
-  </div>
-
-  <div class="card">
-    <div class="section-title"><h2>🏆 ตารางคะแนน</h2></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>อันดับ</th><th>ชื่อผู้เล่น</th><th>คะแนน</th></tr></thead>
-        <tbody id="leaderboard">
-          <tr><td colspan="3" class="empty">กำลังโหลดข้อมูล...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+<main>
+<section class="panel" id="registerPanel">
+<h2>👤 ลงทะเบียนผู้เล่น</h2>
+<label>ชื่อผู้เล่น</label>
+<input id="playerName" maxlength="35" placeholder="กรอกชื่อของคุณ">
+<button class="primary" onclick="registerPlayer()">ลงทะเบียน / เข้าใช้งาน</button>
+<div class="muted" id="registerMessage">ลงทะเบียนด้วยชื่อ ไม่ต้องใช้อีเมลหรือรหัสผ่าน</div>
 </section>
 
-<!-- ADMIN PIN PAGE -->
-<section id="pinPage" class="page">
-  <div class="hero">
-    <h1>ADMIN ACCESS</h1>
-    <p>กรอกรหัส PIN เพื่อเข้าสู่ระบบจัดการคะแนน</p>
-  </div>
-  <div class="card pin-box">
-    <div class="muted">กรุณากรอก PIN 4 หลัก</div>
-    <div class="pin-dots" id="pinDots">○ ○ ○ ○</div>
-    <div class="error" id="pinError"></div>
-    <div class="keypad">
-      <button class="key" onclick="pinInput('1')">1</button>
-      <button class="key" onclick="pinInput('2')">2</button>
-      <button class="key" onclick="pinInput('3')">3</button>
-      <button class="key" onclick="pinInput('4')">4</button>
-      <button class="key" onclick="pinInput('5')">5</button>
-      <button class="key" onclick="pinInput('6')">6</button>
-      <button class="key" onclick="pinInput('7')">7</button>
-      <button class="key" onclick="pinInput('8')">8</button>
-      <button class="key" onclick="pinInput('9')">9</button>
-      <button class="key action" onclick="clearPin()">ล้าง</button>
-      <button class="key" onclick="pinInput('0')">0</button>
-      <button class="key action" onclick="backPin()">⌫</button>
-    </div>
-    <button class="primary" onclick="checkPin()">เข้าสู่ระบบ</button>
-    <button class="small-btn" style="margin-top:12px" onclick="showPage('home')">กลับหน้าหลัก</button>
-  </div>
-</section>
-
-<!-- ADMIN DASHBOARD -->
-<section id="adminPage" class="page">
-  <div class="admin-top">
-    <div>
-      <h1 style="margin:0">ADMIN DASHBOARD</h1>
-      <div class="muted">จัดการคะแนนผู้เล่น</div>
-    </div>
-    <button class="small-btn danger" onclick="adminLogout()">ออกจากระบบ</button>
-  </div>
-
-  <div class="admin-stats">
-    <div class="admin-stat"><strong id="adminPlayerCount">0</strong><span>ผู้เล่น</span></div>
-    <div class="admin-stat"><strong id="adminTotalScore">0</strong><span>คะแนนรวม</span></div>
-    <div class="admin-stat"><strong id="adminHistoryCount">0</strong><span>ประวัติ</span></div>
-  </div>
-
-  <div class="admin-layout">
-    <div class="card">
-      <h2>รายชื่อผู้เล่น</h2>
-      <input class="input search" id="searchPlayer"
-        placeholder="ค้นหาชื่อหรือรหัสผู้เล่น..."
-        oninput="renderAdminPlayers()">
-      <div id="adminPlayers"></div>
-    </div>
-
-    <div>
-      <div class="card">
-        <h2>จัดการผู้เล่นที่เลือก</h2>
-        <div id="selectedInfo" class="empty">กรุณาเลือกผู้เล่นจากรายการ</div>
-        <div id="scoreControls" style="display:none">
-          <div class="my-score" style="margin-bottom:16px">
-            <div class="name" id="selectedName"></div>
-            <div class="muted">คะแนนปัจจุบัน</div>
-            <div class="number" id="selectedScore">0</div>
-            <div class="muted" id="selectedId"></div>
-          </div>
-
-          <div class="big-controls">
-            <button class="big-score-btn add" onclick="changeScore(1)">
-              <b>＋ 1</b><span>เพิ่มคะแนน</span>
-            </button>
-            <button class="big-score-btn subtract" onclick="changeScore(-1)">
-              <b>－ 1</b><span>ลดคะแนน</span>
-            </button>
-          </div>
-
-          <div class="quick-controls">
-            <button class="quick plus" onclick="changeScore(5)">＋5</button>
-            <button class="quick plus" onclick="changeScore(10)">＋10</button>
-            <button class="quick plus" onclick="changeScore(20)">＋20</button>
-            <button class="quick minus" onclick="changeScore(-5)">－5</button>
-            <button class="quick minus" onclick="changeScore(-10)">－10</button>
-            <button class="quick minus" onclick="changeScore(-20)">－20</button>
-          </div>
-
-          <h3 style="margin:20px 0 8px">กำหนดจำนวนคะแนนเอง</h3>
-          <input id="customAmount" class="input" type="number"
-            min="1" step="1" placeholder="ระบุจำนวนคะแนน">
-          <div class="custom-row">
-            <button class="custom-add" onclick="customScore(1)">＋ เพิ่มคะแนน</button>
-            <button class="custom-minus" onclick="customScore(-1)">－ ลดคะแนน</button>
-          </div>
-
-          <div class="tools">
-            <button class="tool-btn" onclick="renamePlayer()">เปลี่ยนชื่อ</button>
-            <button class="tool-btn" onclick="setScore()">กำหนดคะแนน</button>
-            <button class="tool-btn danger" onclick="deletePlayer()">ลบผู้เล่น</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>จัดการข้อมูล</h2>
-        <div class="tools">
-          <button class="tool-btn" onclick="exportCSV()">ดาวน์โหลด CSV</button>
-          <button class="tool-btn danger" onclick="resetAllScores()">รีเซ็ตคะแนนทั้งหมด</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>ประวัติการทำรายการ</h2>
-        <div id="historyList"><div class="empty">กำลังโหลด...</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
+<section class="panel hidden" id="myPanel">
+<div class="player-row">
+<div><h2 style="margin-bottom:5px">สวัสดี <span id="myName">ผู้เล่น</span> 👋</h2>
+<div class="muted">รหัสผู้เล่น: <span id="myId">-</span></div></div>
+<button class="gray small" onclick="logoutPlayer()">ออกจากเครื่องนี้</button>
 </div>
-<div id="toast" class="toast"></div>
+<div class="scorebox"><span>คะแนนสะสมของคุณ</span><strong id="myScore">0</strong><span>คะแนน</span></div>
+</section>
+
+<section class="panel">
+<h2>🥇 ตารางคะแนนรวม</h2>
+<div class="muted" style="margin-bottom:10px">อัปเดตคะแนนแบบเรียลไทม์</div>
+<div style="overflow-x:auto">
+<table><thead><tr><th>อันดับ</th><th>ชื่อผู้เล่น</th><th>คะแนน</th></tr></thead>
+<tbody id="leaderboard"><tr><td colspan="3">กำลังโหลดข้อมูล...</td></tr></tbody></table>
+</div>
+</section>
+
+<section class="panel">
+<div class="player-row">
+<h2>🔐 ผู้ดูแลระบบ</h2>
+<button class="gray small" id="adminToggle" onclick="showAdminLogin()">เข้าสู่ระบบแอดมิน</button>
+</div>
+<div id="pinPanel" class="hidden">
+<p class="muted">กรอกรหัส PIN 4 หลัก</p>
+<div class="pin-display" id="pinDisplay">••••</div>
+<div class="keypad">
+<button onclick="pinKey('1')">1</button><button onclick="pinKey('2')">2</button><button onclick="pinKey('3')">3</button>
+<button onclick="pinKey('4')">4</button><button onclick="pinKey('5')">5</button><button onclick="pinKey('6')">6</button>
+<button onclick="pinKey('7')">7</button><button onclick="pinKey('8')">8</button><button onclick="pinKey('9')">9</button>
+<button onclick="pinClear()">ลบ</button><button onclick="pinKey('0')">0</button><button onclick="checkPin()">เข้า</button>
+</div>
+<div class="muted" id="pinMessage" style="text-align:center"></div>
+</div>
+
+<div id="adminPanel" class="hidden">
+<div class="notice">โหมดผู้ดูแลระบบเปิดใช้งานอยู่</div>
+<h2 style="margin-top:18px">จัดการคะแนนผู้เล่น</h2>
+<label>เลือกผู้เล่น</label>
+<select id="selectedPlayer" onchange="showSelectedPlayer()" style="width:100%;padding:13px;border-radius:10px;background:#0d1528;color:white;border:1px solid #394968;margin:7px 0 12px"></select>
+<div class="scorebox"><span>คะแนนปัจจุบัน</span><strong id="selectedScore">0</strong></div>
+<h2 style="margin-top:18px">เพิ่ม / ลดคะแนน</h2>
+<div class="admin-grid">
+<button class="plus" onclick="changeScore(1)">+1</button>
+<button class="plus" onclick="changeScore(5)">+5</button>
+<button class="plus" onclick="changeScore(10)">+10</button>
+<button class="plus" onclick="changeScore(20)">+20</button>
+<button class="minus" onclick="changeScore(-1)">−1</button>
+<button class="minus" onclick="changeScore(-5)">−5</button>
+<button class="minus" onclick="changeScore(-10)">−10</button>
+<button class="minus" onclick="changeScore(-20)">−20</button>
+</div>
+<label style="display:block;margin-top:16px">กำหนดจำนวนคะแนนเอง</label>
+<input id="customAmount" type="number" min="1" placeholder="ใส่จำนวนคะแนน">
+<div class="row">
+<button class="green" onclick="customChange(1)">เพิ่มคะแนน</button>
+<button class="red" onclick="customChange(-1)">ลดคะแนน</button>
+</div>
+<h2 style="margin-top:22px">เครื่องมือผู้ดูแล</h2>
+<div class="row">
+<button class="gray" onclick="renamePlayer()">เปลี่ยนชื่อ</button>
+<button class="gray" onclick="setScore()">กำหนดคะแนนใหม่</button>
+</div>
+<div class="row" style="margin-top:9px">
+<button class="red" onclick="deletePlayer()">ลบผู้เล่น</button>
+<button class="gold" onclick="exportCSV()">ดาวน์โหลด CSV</button>
+</div>
+<button class="red primary" style="margin-top:12px" onclick="resetAllScores()">รีเซ็ตคะแนนผู้เล่นทุกคนเป็น 0</button>
+<button class="gray primary" style="margin-top:9px" onclick="adminLogout()">ออกจากระบบแอดมิน</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📜 ประวัติการเปลี่ยนคะแนน</h2>
+<div id="historyList" class="muted">ยังไม่มีประวัติ</div>
+</section>
+</main>
 
 <script>
-// ============================================
-// FIREBASE CONFIGURATION - PROJECT GAME-AE133
-// ============================================
 const firebaseConfig = {
   apiKey: "AIzaSyDuVWPgoJz8c7JC-X7WU6KmTHvlax014Eo",
   authDomain: "game-ae133.firebaseapp.com",
@@ -397,538 +158,212 @@ const firebaseConfig = {
   appId: "1:742395707808:web:31285f9dc6bde124f964c5",
   measurementId: "G-V2S7CG1ZDM"
 };
-
-// ============================================
-// SETTINGS
-// ============================================
 const ADMIN_PIN = "3006";
-const DB_PLAYERS = "players";
-const DB_HISTORY = "history";
-
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const playersRef = db.ref("scoreMaster/players");
+const historyRef = db.ref("scoreMaster/history");
 
-let playersData = {};
-let historyData = {};
-let selectedPlayerId = null;
-let pinValue = "";
+let players = {};
+let history = {};
+let currentPlayerId = localStorage.getItem("scoreMasterPlayerId") || "";
+let pin = "";
 let isAdmin = false;
-let currentPlayerId = localStorage.getItem("scoreMasterPlayerId") || null;
-let listenersStarted = false;
 
-// ============================================
-// GENERAL
-// ============================================
-function $(id){ return document.getElementById(id); }
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  })[c]);
+function safeText(s){
+  return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function toast(message){
-  const el=$("toast");
-  el.textContent=message;
-  el.classList.add("show");
-  setTimeout(()=>el.classList.remove("show"),2600);
-}
-
-function showPage(id){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  $(id).classList.add("active");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function openAdmin(){
-  if(isAdmin){showPage("adminPage");return;}
-  pinValue="";
-  updatePinDots();
-  $("pinError").textContent="";
-  showPage("pinPage");
-}
-
-function formatDate(timestamp){
-  if(!timestamp)return "-";
-  return new Date(timestamp).toLocaleString("th-TH");
-}
-
-// ============================================
-// FIREBASE REALTIME LISTENERS
-// ============================================
-function startListeners(){
-  if(listenersStarted)return;
-  listenersStarted=true;
-
-  db.ref(DB_PLAYERS).on("value",snapshot=>{
-    playersData=snapshot.val()||{};
-    renderLeaderboard();
-    renderMyPlayer();
-    if(isAdmin){
-      renderAdminPlayers();
-      renderAdminStats();
-      renderSelectedPlayer();
-    }
-  },error=>{
-    toast("อ่านข้อมูลผู้เล่นไม่สำเร็จ: "+error.message);
-  });
-
-  db.ref(DB_HISTORY).limitToLast(100).on("value",snapshot=>{
-    historyData=snapshot.val()||{};
-    renderMyPlayer();
-    if(isAdmin){
-      renderHistory();
-      renderAdminStats();
-    }
-  },error=>{
-    toast("อ่านประวัติไม่สำเร็จ: "+error.message);
-  });
-}
-
-// ============================================
-// PLAYER REGISTRATION
-// ============================================
-async function registerPlayer(){
-  const name=$("playerName").value.trim();
-  if(!name){toast("กรุณากรอกชื่อผู้เล่น");return;}
-  if(name.length>35){toast("ชื่อยาวเกิน 35 ตัวอักษร");return;}
-
-  const btn=$("registerBtn");
-  btn.disabled=true;
-  btn.textContent="กำลังลงทะเบียน...";
-
-  try{
-    const newRef=db.ref(DB_PLAYERS).push();
-    const player={
-      name:name,
-      score:0,
-      createdAt:firebase.database.ServerValue.TIMESTAMP
-    };
-    await newRef.set(player);
+function showMessage(id,msg){document.getElementById(id).textContent=msg;}
+function registerPlayer(){
+  const name=document.getElementById("playerName").value.trim();
+  if(!name){showMessage("registerMessage","กรุณากรอกชื่อผู้เล่น");return;}
+  if(name.length>35){showMessage("registerMessage","ชื่อต้องไม่เกิน 35 ตัวอักษร");return;}
+  const newRef=playersRef.push();
+  newRef.set({name:name,score:0,createdAt:firebase.database.ServerValue.TIMESTAMP})
+  .then(()=>{
     currentPlayerId=newRef.key;
     localStorage.setItem("scoreMasterPlayerId",currentPlayerId);
-    $("playerName").value="";
-    toast("ลงทะเบียนสำเร็จ!");
-    renderMyPlayer();
-  }catch(error){
-    toast("ลงทะเบียนไม่สำเร็จ: "+error.message);
-  }finally{
-    btn.disabled=false;
-    btn.textContent="ลงทะเบียน";
-  }
+    document.getElementById("playerName").value="";
+    showMessage("registerMessage","ลงทะเบียนสำเร็จ!");
+    render();
+  }).catch(e=>showMessage("registerMessage","ลงทะเบียนไม่สำเร็จ: "+e.message));
 }
-
 function logoutPlayer(){
-  if(!confirm("ต้องการออกจากผู้เล่นนี้ใช่หรือไม่?"))return;
-  currentPlayerId=null;
   localStorage.removeItem("scoreMasterPlayerId");
-  renderMyPlayer();
-  toast("ออกจากผู้เล่นแล้ว");
+  currentPlayerId="";
+  render();
 }
-
-function getSortedPlayers(){
-  return Object.entries(playersData).sort((a,b)=>{
-    const scoreB=Number(b[1]?.score)||0;
-    const scoreA=Number(a[1]?.score)||0;
-    return scoreB-scoreA;
-  });
-}
-
-function renderLeaderboard(){
-  const list=getSortedPlayers();
-  $("totalPlayers").textContent=list.length;
-  const body=$("leaderboard");
-
-  if(!list.length){
-    body.innerHTML='<tr><td colspan="3" class="empty">ยังไม่มีผู้เล่น</td></tr>';
-    return;
+function render(){
+  const me=players[currentPlayerId];
+  document.getElementById("registerPanel").classList.toggle("hidden",!!me);
+  document.getElementById("myPanel").classList.toggle("hidden",!me);
+  if(me){
+    document.getElementById("myName").textContent=me.name||"ผู้เล่น";
+    document.getElementById("myId").textContent=currentPlayerId.slice(-8).toUpperCase();
+    document.getElementById("myScore").textContent=Number(me.score)||0;
   }
-
-  body.innerHTML=list.map(([id,p],i)=>`
-    <tr>
-      <td class="rank">${i+1}</td>
-      <td>${escapeHTML(p.name||"ไม่ระบุชื่อ")}</td>
-      <td class="score">${Number(p.score)||0}</td>
-    </tr>
-  `).join("");
+  const sorted=Object.entries(players).sort((a,b)=>(Number(b[1].score)||0)-(Number(a[1].score)||0));
+  const tbody=document.getElementById("leaderboard");
+  if(!sorted.length){tbody.innerHTML='<tr><td colspan="3">ยังไม่มีผู้เล่น</td></tr>';}
+  else tbody.innerHTML=sorted.map(([id,p],i)=>`<tr><td class="rank">${i+1}</td><td>${safeText(p.name||"ไม่ระบุชื่อ")}${id===currentPlayerId?' <span class="muted">(คุณ)</span>':''}</td><td><b>${Number(p.score)||0}</b></td></tr>`).join("");
+  updateAdminPlayers();
+  renderHistory();
 }
-
-function renderMyPlayer(){
-  const p=currentPlayerId?playersData[currentPlayerId]:null;
-
-  if(!p){
-    $("registerCard").style.display="block";
-    $("myPlayerCard").style.display="none";
-    if(currentPlayerId){
-      currentPlayerId=null;
-      localStorage.removeItem("scoreMasterPlayerId");
-    }
-    return;
-  }
-
-  $("registerCard").style.display="none";
-  $("myPlayerCard").style.display="block";
-  $("myName").textContent=p.name||"ผู้เล่น";
-  $("myPoints").textContent=Number(p.score)||0;
-  $("myId").textContent="รหัสผู้เล่น: "+currentPlayerId;
-
-  const list=getSortedPlayers();
-  const rank=list.findIndex(item=>item[0]===currentPlayerId);
-  $("myRank").textContent=rank>=0?rank+1:"-";
-
-  const myHistory=Object.values(historyData).filter(h=>h.playerId===currentPlayerId);
-  $("myHistoryCount").textContent=myHistory.length;
+function updateAdminPlayers(){
+  const select=document.getElementById("selectedPlayer");
+  const old=select.value;
+  const entries=Object.entries(players);
+  select.innerHTML=entries.length?entries.map(([id,p])=>`<option value="${id}">${safeText(p.name||"ไม่ระบุชื่อ")}</option>`).join(""):'<option value="">ยังไม่มีผู้เล่น</option>';
+  if(entries.some(([id])=>id===old))select.value=old;
+  showSelectedPlayer();
 }
-
-// ============================================
-// ADMIN PIN KEYPAD
-// ============================================
-function updatePinDots(){
-  $("pinDots").textContent=[0,1,2,3].map(i=>i<pinValue.length?"●":"○").join(" ");
+function showSelectedPlayer(){
+  const id=document.getElementById("selectedPlayer").value;
+  document.getElementById("selectedScore").textContent=id&&players[id]?Number(players[id].score)||0:0;
 }
-
-function pinInput(n){
-  if(pinValue.length>=4)return;
-  pinValue+=n;
-  updatePinDots();
-  $("pinError").textContent="";
-  if(pinValue.length===4){
-    setTimeout(checkPin,180);
-  }
+function showAdminLogin(){
+  document.getElementById("pinPanel").classList.remove("hidden");
+  document.getElementById("pinMessage").textContent="";
 }
-
-function clearPin(){
-  pinValue="";
-  updatePinDots();
-  $("pinError").textContent="";
+function pinKey(n){
+  if(pin.length<4)pin+=n;
+  document.getElementById("pinDisplay").textContent="●".repeat(pin.length)+"○".repeat(4-pin.length);
+  if(pin.length===4)checkPin();
 }
-
-function backPin(){
-  pinValue=pinValue.slice(0,-1);
-  updatePinDots();
+function pinClear(){
+  pin="";
+  document.getElementById("pinDisplay").textContent="••••";
+  document.getElementById("pinMessage").textContent="";
 }
-
 function checkPin(){
-  if(pinValue.length!==4){
-    $("pinError").textContent="กรุณากรอก PIN ให้ครบ 4 หลัก";
-    return;
-  }
-
-  if(pinValue===ADMIN_PIN){
+  if(pin.length!==4)return;
+  if(pin===ADMIN_PIN){
     isAdmin=true;
-    pinValue="";
-    updatePinDots();
-    showPage("adminPage");
-    renderAdminPlayers();
-    renderAdminStats();
-    renderHistory();
-    toast("เข้าสู่ระบบแอดมินสำเร็จ");
+    document.getElementById("pinPanel").classList.add("hidden");
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("adminToggle").classList.add("hidden");
+    updateAdminPlayers();
   }else{
-    $("pinError").textContent="PIN ไม่ถูกต้อง กรุณาลองใหม่";
-    pinValue="";
-    updatePinDots();
+    document.getElementById("pinMessage").textContent="PIN ไม่ถูกต้อง กรุณาลองใหม่";
+    pinClear();
   }
 }
-
 function adminLogout(){
   isAdmin=false;
-  selectedPlayerId=null;
-  showPage("home");
-  toast("ออกจากระบบแอดมินแล้ว");
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminToggle").classList.remove("hidden");
+  pinClear();
 }
-
-// ============================================
-// ADMIN DASHBOARD
-// ============================================
-function requireAdmin(){
-  if(!isAdmin){
-    toast("กรุณาเข้าสู่ระบบแอดมิน");
-    return false;
-  }
-  return true;
+function selectedId(){
+  if(!isAdmin){alert("กรุณาเข้าสู่ระบบแอดมิน");return null;}
+  const id=document.getElementById("selectedPlayer").value;
+  if(!id||!players[id]){alert("กรุณาเลือกผู้เล่น");return null;}
+  return id;
 }
-
-function renderAdminStats(){
-  const list=Object.values(playersData);
-  $("adminPlayerCount").textContent=list.length;
-  $("adminTotalScore").textContent=list.reduce((sum,p)=>sum+(Number(p.score)||0),0);
-  $("adminHistoryCount").textContent=Object.keys(historyData).length;
-}
-
-function renderAdminPlayers(){
-  const q=($("searchPlayer").value||"").trim().toLowerCase();
-  const list=Object.entries(playersData).filter(([id,p])=>
-    String(p.name||"").toLowerCase().includes(q)||
-    id.toLowerCase().includes(q)
-  ).sort((a,b)=>(Number(b[1].score)||0)-(Number(a[1].score)||0));
-
-  if(!list.length){
-    $("adminPlayers").innerHTML='<div class="empty">ไม่พบผู้เล่น</div>';
-    return;
-  }
-
-  $("adminPlayers").innerHTML=list.map(([id,p])=>`
-    <div class="player-item" style="${selectedPlayerId===id?'border-color:#16c784':''}">
-      <div class="player-head">
-        <div>
-          <div class="player-name">${escapeHTML(p.name||"ไม่ระบุชื่อ")}</div>
-          <div class="player-id">${escapeHTML(id)}</div>
-        </div>
-        <button class="small-btn" onclick="selectPlayer('${id}')">
-          ${selectedPlayerId===id?"เลือกแล้ว":"จัดการ"}
-        </button>
-      </div>
-      <div class="player-points">${Number(p.score)||0} คะแนน</div>
-    </div>
-  `).join("");
-}
-
-function selectPlayer(id){
-  if(!requireAdmin())return;
-  if(!playersData[id]){toast("ไม่พบผู้เล่น");return;}
-  selectedPlayerId=id;
-  renderAdminPlayers();
-  renderSelectedPlayer();
-}
-
-function renderSelectedPlayer(){
-  const p=selectedPlayerId?playersData[selectedPlayerId]:null;
-  if(!p){
-    $("selectedInfo").style.display="block";
-    $("scoreControls").style.display="none";
-    return;
-  }
-  $("selectedInfo").style.display="none";
-  $("scoreControls").style.display="block";
-  $("selectedName").textContent=p.name||"ผู้เล่น";
-  $("selectedScore").textContent=Number(p.score)||0;
-  $("selectedId").textContent="รหัส: "+selectedPlayerId;
-}
-
-// ============================================
-// SCORE CHANGES
-// ============================================
-async function writeHistory(playerId,playerName,oldScore,newScore,action){
-  const ref=db.ref(DB_HISTORY).push();
-  await ref.set({
-    playerId:playerId,
-    playerName:playerName,
-    oldScore:oldScore,
-    newScore:newScore,
-    amount:newScore-oldScore,
+async function addHistory(id,oldScore,newScore,action){
+  await historyRef.push({
+    playerId:id,
+    playerName:players[id]?.name||"ผู้เล่น",
+    oldScore:Number(oldScore)||0,
+    newScore:Number(newScore)||0,
+    amount:(Number(newScore)||0)-(Number(oldScore)||0),
     action:action,
     timestamp:firebase.database.ServerValue.TIMESTAMP
   });
 }
-
 async function changeScore(amount){
-  if(!requireAdmin())return;
-  const id=selectedPlayerId;
-  if(!id||!playersData[id]){toast("กรุณาเลือกผู้เล่น");return;}
-
-  const player=playersData[id];
-  const oldScore=Number(player.score)||0;
-  const newScore=oldScore+amount;
-
-  if(newScore<0){toast("คะแนนไม่สามารถติดลบได้");return;}
-
+  const id=selectedId();if(!id)return;
+  const ref=playersRef.child(id);
   try{
-    const result=await db.ref(DB_PLAYERS+"/"+id+"/score").transaction(current=>{
-      const value=Number(current)||0;
-      const next=value+amount;
-      return next<0?undefined:next;
+    await ref.transaction(p=>{
+      if(!p)return p;
+      p.score=Math.max(0,(Number(p.score)||0)+amount);
+      return p;
     });
-
-    if(!result.committed){toast("ไม่สามารถเปลี่ยนคะแนนได้");return;}
-
-    await writeHistory(id,player.name,oldScore,result.snapshot.val(),
-      amount>0?"เพิ่มคะแนน":"ลดคะแนน");
-    toast(amount>0?"เพิ่มคะแนนสำเร็จ":"ลดคะแนนสำเร็จ");
-  }catch(error){
-    toast("บันทึกคะแนนไม่สำเร็จ: "+error.message);
-  }
+    const latest=players[id];
+    if(latest)await addHistory(id,Math.max(0,(Number(latest.score)||0)-amount),Number(latest.score)||0,"ปรับคะแนน");
+  }catch(e){alert("เปลี่ยนคะแนนไม่สำเร็จ: "+e.message);}
 }
-
-function customScore(direction){
-  const amount=Number($("customAmount").value);
-  if(!Number.isInteger(amount)||amount<=0){
-    toast("กรุณาระบุจำนวนคะแนนเป็นจำนวนเต็มบวก");
-    return;
-  }
-  changeScore(direction*amount);
-  $("customAmount").value="";
+async function customChange(direction){
+  const amount=Math.floor(Number(document.getElementById("customAmount").value));
+  if(!Number.isFinite(amount)||amount<=0){alert("กรุณากรอกจำนวนคะแนนที่มากกว่า 0");return;}
+  await changeScore(amount*direction);
+  document.getElementById("customAmount").value="";
 }
-
 async function setScore(){
-  if(!requireAdmin())return;
-  const id=selectedPlayerId;
-  if(!id||!playersData[id])return;
-  const value=prompt("กรอกคะแนนใหม่");
+  const id=selectedId();if(!id)return;
+  const value=prompt("กรอกคะแนนใหม่ (0 ขึ้นไป)",String(players[id].score||0));
   if(value===null)return;
-  if(value.trim()===""||!Number.isInteger(Number(value))||Number(value)<0){
-    toast("กรุณากรอกคะแนนเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
-    return;
-  }
-
-  const oldScore=Number(playersData[id].score)||0;
-  const newScore=Number(value);
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<0){alert("กรุณากรอกคะแนนที่ถูกต้อง");return;}
+  const old=Number(players[id].score)||0;
   try{
-    await db.ref(DB_PLAYERS+"/"+id+"/score").set(newScore);
-    await writeHistory(id,playersData[id].name,oldScore,newScore,"กำหนดคะแนนใหม่");
-    toast("แก้ไขคะแนนสำเร็จ");
-  }catch(error){
-    toast("แก้ไขคะแนนไม่สำเร็จ: "+error.message);
-  }
+    await playersRef.child(id).update({score:n});
+    await addHistory(id,old,n,"กำหนดคะแนนใหม่");
+  }catch(e){alert("ทำรายการไม่สำเร็จ: "+e.message);}
 }
-
-// ============================================
-// RENAME / DELETE / RESET
-// ============================================
 async function renamePlayer(){
-  if(!requireAdmin())return;
-  const id=selectedPlayerId;
-  if(!id||!playersData[id])return;
-
-  const name=prompt("กรอกชื่อใหม่",playersData[id].name||"");
+  const id=selectedId();if(!id)return;
+  const name=prompt("กรอกชื่อใหม่",players[id].name||"");
   if(name===null)return;
-  if(!name.trim()||name.trim().length>35){
-    toast("ชื่อไม่ถูกต้อง (1-35 ตัวอักษร)");
-    return;
-  }
+  if(!name.trim()||name.trim().length>35){alert("กรุณากรอกชื่อ 1-35 ตัวอักษร");return;}
   try{
-    const oldName=playersData[id].name;
-    await db.ref(DB_PLAYERS+"/"+id+"/name").set(name.trim());
-    await writeHistory(id,name.trim(),Number(playersData[id].score)||0,
-      Number(playersData[id].score)||0,"เปลี่ยนชื่อจาก "+oldName);
-    toast("เปลี่ยนชื่อสำเร็จ");
-  }catch(error){
-    toast("เปลี่ยนชื่อไม่สำเร็จ: "+error.message);
-  }
+    await playersRef.child(id).update({name:name.trim()});
+    await historyRef.push({playerId:id,playerName:name.trim(),action:"เปลี่ยนชื่อ",timestamp:firebase.database.ServerValue.TIMESTAMP});
+  }catch(e){alert("เปลี่ยนชื่อไม่สำเร็จ: "+e.message);}
 }
-
 async function deletePlayer(){
-  if(!requireAdmin())return;
-  const id=selectedPlayerId;
-  if(!id||!playersData[id])return;
-  if(!confirm("ยืนยันลบผู้เล่น "+playersData[id].name+" ใช่หรือไม่?"))return;
-
+  const id=selectedId();if(!id)return;
+  if(!confirm("ยืนยันลบผู้เล่น "+players[id].name+" ใช่หรือไม่?"))return;
   try{
-    const p=playersData[id];
-    await db.ref(DB_PLAYERS+"/"+id).remove();
-    await writeHistory(id,p.name,Number(p.score)||0,0,"ลบผู้เล่น");
-    if(currentPlayerId===id){
-      currentPlayerId=null;
-      localStorage.removeItem("scoreMasterPlayerId");
-    }
-    selectedPlayerId=null;
-    renderSelectedPlayer();
-    toast("ลบผู้เล่นสำเร็จ");
-  }catch(error){
-    toast("ลบผู้เล่นไม่สำเร็จ: "+error.message);
-  }
+    await playersRef.child(id).remove();
+    await historyRef.push({playerId:id,playerName:players[id]?.name||"ผู้เล่น",action:"ลบผู้เล่น",timestamp:firebase.database.ServerValue.TIMESTAMP});
+    if(id===currentPlayerId)logoutPlayer();
+  }catch(e){alert("ลบผู้เล่นไม่สำเร็จ: "+e.message);}
 }
-
 async function resetAllScores(){
-  if(!requireAdmin())return;
-  const ids=Object.keys(playersData);
-  if(!ids.length){toast("ยังไม่มีผู้เล่น");return;}
-  if(!confirm("ยืนยันรีเซ็ตคะแนนผู้เล่นทั้งหมดเป็น 0 ใช่หรือไม่?"))return;
-  if(!confirm("ยืนยันอีกครั้ง การดำเนินการนี้จะเปลี่ยนคะแนนทุกคน"))return;
-
+  if(!isAdmin)return;
+  if(!confirm("ยืนยันรีเซ็ตคะแนนผู้เล่นทุกคนเป็น 0 ใช่หรือไม่?"))return;
+  const updates={};
+  Object.entries(players).forEach(([id,p])=>{updates[id+"/score"]=0;});
   try{
-    const updates={};
-    const historyUpdates={};
-
-    ids.forEach(id=>{
-      const p=playersData[id];
-      const old=Number(p.score)||0;
-      if(old!==0){
-        updates[id+"/score"]=0;
-        const h=db.ref(DB_HISTORY).push();
-        historyUpdates[h.key]={
-          playerId:id,playerName:p.name||"",
-          oldScore:old,newScore:0,amount:-old,
-          action:"รีเซ็ตคะแนน",timestamp:Date.now()
-        };
-      }
-    });
-
-    if(Object.keys(updates).length){
-      await db.ref(DB_PLAYERS).update(updates);
-      await db.ref(DB_HISTORY).update(historyUpdates);
-    }
-    toast("รีเซ็ตคะแนนทั้งหมดสำเร็จ");
-  }catch(error){
-    toast("รีเซ็ตไม่สำเร็จ: "+error.message);
-  }
+    await playersRef.update(updates);
+    await historyRef.push({action:"รีเซ็ตคะแนนทั้งหมด",timestamp:firebase.database.ServerValue.TIMESTAMP});
+    alert("รีเซ็ตคะแนนเรียบร้อยแล้ว");
+  }catch(e){alert("รีเซ็ตไม่สำเร็จ: "+e.message);}
 }
-
-// ============================================
-// HISTORY
-// ============================================
 function renderHistory(){
-  const list=Object.entries(historyData).sort((a,b)=>
-    (Number(b[1].timestamp)||0)-(Number(a[1].timestamp)||0)
-  ).slice(0,50);
-
-  if(!list.length){
-    $("historyList").innerHTML='<div class="empty">ยังไม่มีประวัติ</div>';
-    return;
-  }
-
-  $("historyList").innerHTML=list.map(([id,h])=>`
-    <div class="history-row">
-      <div>
-        <b>${escapeHTML(h.playerName||"ผู้เล่น")}</b><br>
-        <span class="muted">${escapeHTML(h.action||"รายการ")}</span><br>
-        <span class="muted">${escapeHTML(formatDate(h.timestamp))}</span>
-      </div>
-      <div style="text-align:right">
-        <b style="color:${Number(h.amount)>=0?'#16c784':'#f04452'}">
-          ${Number(h.amount)>0?"+":""}${Number(h.amount)||0}
-        </b><br>
-        <span class="muted">${Number(h.oldScore)||0} → ${Number(h.newScore)||0}</span>
-      </div>
-    </div>
-  `).join("");
+  const box=document.getElementById("historyList");
+  const entries=Object.values(history).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,30);
+  if(!entries.length){box.textContent="ยังไม่มีประวัติ";return;}
+  box.innerHTML=entries.map(h=>{
+    const time=h.timestamp?new Date(h.timestamp).toLocaleString("th-TH"):"กำลังบันทึกเวลา";
+    const detail=h.oldScore!==undefined?` ${Number(h.oldScore)} → ${Number(h.newScore)} (${Number(h.amount)>0?"+":""}${Number(h.amount)})`:"";
+    return `<div style="padding:10px 0;border-bottom:1px solid #293650"><b>${safeText(h.playerName||"ระบบ")}</b> — ${safeText(h.action||"เปลี่ยนแปลง")}${detail}<div class="muted">${safeText(time)}</div></div>`;
+  }).join("");
 }
-
-// ============================================
-// CSV EXPORT
-// ============================================
 function exportCSV(){
-  if(!requireAdmin())return;
-  const rows=[["Player ID","Name","Score","Created At"]];
-  Object.entries(playersData).forEach(([id,p])=>{
-    rows.push([id,p.name||"",Number(p.score)||0,formatDate(p.createdAt)]);
+  if(!isAdmin)return;
+  const rows=[["อันดับ","รหัสผู้เล่น","ชื่อ","คะแนน"]];
+  Object.entries(players).sort((a,b)=>(Number(b[1].score)||0)-(Number(a[1].score)||0)).forEach(([id,p],i)=>{
+    rows.push([i+1,id,p.name||"",Number(p.score)||0]);
   });
-
-  const csv="\uFEFF"+rows.map(row=>
-    row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
-  ).join("\r\n");
-
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="SCORE_MASTER_players.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-  toast("ดาวน์โหลดไฟล์ CSV แล้ว");
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");a.href=url;a.download="SCORE-MASTER.csv";a.click();URL.revokeObjectURL(url);
 }
-
-// ============================================
-// START
-// ============================================
-startListeners();
-
-db.ref(".info/connected").on("value",snapshot=>{
-  if(snapshot.val()===true){
-    console.log("Firebase connected");
-  }else{
-    console.log("Firebase disconnected");
+playersRef.on("value",snap=>{
+  players=snap.val()||{};
+  if(currentPlayerId&&!players[currentPlayerId]){
+    localStorage.removeItem("scoreMasterPlayerId");
+    currentPlayerId="";
   }
-});
+  render();
+},err=>showMessage("registerMessage","อ่านข้อมูลไม่สำเร็จ: "+err.message));
+historyRef.limitToLast(100).on("value",snap=>{
+  history=snap.val()||{};
+  renderHistory();
+},err=>console.error(err));
 </script>
 </body>
 </html>
