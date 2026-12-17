@@ -4,850 +4,681 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#20104b">
 <title>SCORE MASTER | GAME SHOW</title>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <style>
 :root{
- --purple:#351477;
- --pink:#ff4fa3;
- --yellow:#ffdc45;
- --blue:#36c5ff;
- --green:#28d69b;
- --orange:#ff9238;
- --dark:#160d38;
- --white:#fff;
+  --purple:#6426c7;--pink:#ff3d9a;--blue:#19b8f2;
+  --yellow:#ffd43b;--green:#20d69a;--dark:#24104b;
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- color:white;
- font-family:Arial,"Noto Sans Thai",sans-serif;
- background:
- radial-gradient(circle at 10% 10%,#7135bb 0,transparent 30%),
- radial-gradient(circle at 90% 25%,#174e9b 0,transparent 30%),
- linear-gradient(140deg,#180c3c,#29105f 55%,#101e50);
- min-height:100vh;
+  margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;color:#fff;
+  background:linear-gradient(135deg,#35106f,#7627bb 45%,#f044a0);
+  min-height:100vh;padding:16px;
 }
 button,input,select{font:inherit}
-button{cursor:pointer;border:0;font-weight:900;transition:.15s}
-button:active{transform:scale(.96)}
-button:disabled{opacity:.5;cursor:wait;transform:none}
-header{
- text-align:center;
- padding:27px 12px 22px;
- background:linear-gradient(110deg,#ff4fa3,#843dff,#258cff);
- border-bottom:4px solid var(--yellow);
- box-shadow:0 7px 25px #0005;
-}
-header h1{
- margin:0;
- font-size:clamp(28px,6vw,43px);
- font-weight:1000;
- letter-spacing:2px;
- text-shadow:3px 4px 0 #40106c;
-}
-header p{margin:7px 0 0;font-weight:bold;color:#fff}
-main{max-width:950px;margin:20px auto;padding:0 13px 45px}
+button{cursor:pointer;border:0}
+.wrap{max-width:1100px;margin:auto}
+header{text-align:center;padding:15px 8px 22px}
+header h1{font-size:clamp(32px,7vw,58px);margin:0;font-weight:1000;
+  text-shadow:0 5px 0 #35106f,0 8px 18px #19052f}
+header p{margin:8px 0 0;font-weight:bold;opacity:.9}
 .panel{
- background:linear-gradient(145deg,#302064,#211449);
- border:2px solid #7750b6;
- border-radius:22px;
- padding:19px;
- margin-bottom:17px;
- box-shadow:0 9px 25px #0004;
+  background:rgba(255,255,255,.97);color:var(--dark);
+  border-radius:25px;padding:22px;margin:15px 0;
+  box-shadow:0 12px 30px #21074755;
 }
-h2{margin:0 0 15px;font-size:21px}
-.section-title{
- display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-input,select{
- width:100%;
- padding:15px;
- background:#170e37;
- border:2px solid #7957b4;
- border-radius:13px;
- color:white;
- margin:8px 0 13px;
- outline:none;
-}
-input:focus,select:focus{border-color:var(--yellow)}
-button{border-radius:13px;padding:13px 16px}
-.primary{
- width:100%;
- padding:17px;
- background:linear-gradient(100deg,#ff4fa3,#a34cff);
- color:white;
- font-size:19px;
- box-shadow:0 5px 0 #551a83;
-}
-.green{background:linear-gradient(120deg,#25d99c,#08a879);color:#073b2b}
-.red{background:linear-gradient(120deg,#ff6683,#ec315d);color:white}
-.blue{background:linear-gradient(120deg,#4bcfff,#347cff);color:white}
-.gold{background:linear-gradient(120deg,#ffe66a,#ffae2f);color:#593000}
-.gray{background:#514578;color:white}
-.small{padding:9px 12px;font-size:13px}
-.muted{color:#c5b8e7;font-size:13px}
+h2{margin:0 0 16px;font-size:25px}
+h3{margin:0 0 12px}
 .hidden{display:none!important}
-.status{
- display:inline-block;
- padding:6px 11px;
- border-radius:20px;
- font-size:12px;
- font-weight:bold;
- background:#153f56;
- color:#65e8ff;
+input,select{
+  width:100%;padding:14px 16px;border:2px solid #e1d5f7;
+  border-radius:14px;font-size:17px;color:#28124d;background:#fff;
+  margin:6px 0 12px;
 }
-.live-dot{color:#42f5b4}
+.btn{
+  border-radius:16px;padding:14px 20px;font-weight:900;
+  font-size:17px;color:#fff;box-shadow:0 5px 0 #0002;
+  transition:transform .12s,filter .12s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.purple{background:linear-gradient(135deg,#7133df,#a04af2)}
+.pink{background:linear-gradient(135deg,#ff3697,#ff6c70)}
+.blue{background:linear-gradient(135deg,#0ca8e7,#35d0ed)}
+.green{background:linear-gradient(135deg,#0bbd85,#37dda5)}
+.yellow{background:linear-gradient(135deg,#ffc928,#ff9e22);color:#482500}
+.red{background:linear-gradient(135deg,#f04454,#ff765e)}
+.gray{background:#766a8d}
+.full{width:100%}
+.small{font-size:14px;padding:10px 14px}
+.muted{color:#827797}
 .center{text-align:center}
-.row{display:flex;gap:10px;margin-top:10px}
-.row>*{flex:1;min-width:0}
 .score-card{
- text-align:center;
- padding:23px 12px 27px;
- margin-top:14px;
- border:3px solid #ffdf58;
- border-radius:23px;
- background:
- radial-gradient(circle at top,#6942b5,#32196e 60%,#21104d);
- box-shadow:0 0 25px #ffce4140,inset 0 0 25px #fff1;
+  background:linear-gradient(135deg,#27105b,#7130c7 60%,#ed3d9a);
+  color:#fff;border-radius:25px;padding:24px 12px;text-align:center;
+  margin:15px 0;box-shadow:inset 0 0 25px #fff2;
 }
-.score-card .score-label{
- font-size:18px;
- font-weight:bold;
- color:#ffe98b;
-}
+.score-card .label{font-size:20px;font-weight:bold}
 .score-number{
- display:block;
- font-size:clamp(90px,22vw,150px);
- line-height:1.05;
- font-weight:1000;
- letter-spacing:-5px;
- color:#fff;
- text-shadow:0 5px 0 #7d39b6,0 0 25px #ffd94d;
- overflow-wrap:anywhere;
+  font-size:clamp(90px,22vw,160px);line-height:1.05;
+  font-weight:1000;color:#ffe45b;text-shadow:0 7px 0 #9b4b00;
+  margin:8px 0;overflow-wrap:anywhere;
 }
-.score-unit{font-size:22px;font-weight:900;color:#ffdf58}
-.my-name{
- font-size:24px;
- font-weight:1000;
- color:#ffe66a;
+.player-name{font-size:23px;font-weight:900}
+.player-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;
 }
-.my-header{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- flex-wrap:wrap;
+.action-btn{
+  min-height:125px;border-radius:24px;color:#fff;font-size:clamp(24px,5vw,36px);
+  font-weight:1000;box-shadow:0 8px 0 #0003;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:7px;
 }
+.action-btn span{font-size:16px;font-weight:700}
+.answer-btn{background:linear-gradient(145deg,#ff8b19,#ff315e)}
+.hint-btn{background:linear-gradient(145deg,#08aeea,#3569ec)}
+.action-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #0003}
+.action-btn:disabled{opacity:.55;filter:grayscale(.4);cursor:not-allowed}
+.status-message{
+  border-radius:14px;padding:12px;background:#f0eaff;
+  color:#5422a0;font-weight:bold;text-align:center;margin-top:12px;
+}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .podium{
- display:grid;
- grid-template-columns:1fr 1.12fr 1fr;
- align-items:end;
- gap:8px;
- margin:15px 0 18px;
+  display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;
+  align-items:end;margin:16px 0 22px;
 }
-.podium-item{
- min-width:0;
- text-align:center;
- padding:14px 5px;
- border-radius:17px 17px 10px 10px;
- background:linear-gradient(160deg,#563b8e,#30205d);
- border:2px solid #9272c5;
+.podium-card{
+  text-align:center;border-radius:18px 18px 12px 12px;padding:14px 6px;
+  color:#34204d;min-width:0;overflow-wrap:anywhere;
 }
-.podium-item.first{
- min-height:165px;
- background:linear-gradient(160deg,#ffdb65,#f49c22);
- color:#542b00;
- border-color:#fff0a4;
- box-shadow:0 0 20px #ffdb6555;
+.podium-card .medal{font-size:32px}
+.podium-card .rank{font-size:14px;font-weight:900}
+.podium-card .name{font-size:15px;font-weight:900;margin:7px 0}
+.podium-card .points{font-size:22px;font-weight:1000}
+.podium-card.first{background:linear-gradient(#fff2a8,#ffc928);min-height:170px}
+.podium-card.second{background:linear-gradient(#fff,#c9d4e9);min-height:140px}
+.podium-card.third{background:linear-gradient(#ffd2ae,#dc8b55);min-height:125px}
+.rank-list{max-height:310px;overflow-y:auto;margin-top:12px}
+.rank-row{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  border-bottom:1px solid #eee6fa;color:#38235c;
 }
-.podium-item.second{min-height:135px;border-color:#c9e0ff}
-.podium-item.third{min-height:115px;border-color:#e4a57b}
-.podium-cup{font-size:34px}
-.podium-rank{font-size:13px;font-weight:1000}
-.podium-name{
- font-size:14px;font-weight:900;
- overflow-wrap:anywhere;
- margin:8px 0;
+.rank-number{
+  width:36px;height:36px;border-radius:50%;background:#eee5ff;
+  display:grid;place-items:center;font-weight:1000;flex-shrink:0;
 }
-.podium-score{font-size:26px;font-weight:1000}
-.podium-item.first .podium-score{font-size:35px}
-.podium-score-label{font-size:10px}
-.remaining-box{
- background:#1b1040;
- border:1px solid #65499e;
- border-radius:15px;
- padding:12px;
-}
-.remaining-list{
- max-height:310px;
- overflow-y:auto;
- overscroll-behavior:contain;
- padding-right:4px;
-}
-.remaining-row{
- display:grid;
- grid-template-columns:42px minmax(0,1fr) auto;
- align-items:center;
- gap:9px;
- padding:12px 9px;
- margin:6px 0;
- background:#35235e;
- border-radius:11px;
- border:1px solid #624994;
-}
-.remaining-rank{
- font-size:19px;
- font-weight:1000;
- text-align:center;
- color:#ffdc57;
-}
-.remaining-name{font-weight:bold;overflow-wrap:anywhere}
-.remaining-score{font-size:23px;font-weight:1000;color:#5edcff}
-.me-tag{font-size:11px;color:#ffe46c}
-.show-more{
- width:100%;
- background:#6040a1;
- color:white;
- margin-top:12px;
-}
-.admin-grid{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:10px;
-}
-.admin-grid button{
- min-height:75px;
- font-size:25px;
- box-shadow:0 4px 0 #0004;
-}
-.admin-grid .plus{background:linear-gradient(140deg,#39e4a6,#07996f);color:#073e2c}
-.admin-grid .minus{background:linear-gradient(140deg,#ff7790,#dc315c);color:white}
-.keypad{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- max-width:350px;
- margin:15px auto;
-}
-.keypad button{
- min-height:65px;
- font-size:26px;
- background:linear-gradient(140deg,#6947a7,#412477);
- color:white;
- border:1px solid #a68cdb;
-}
+.rank-row .rank-person{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:bold}
+.rank-row .rank-score{font-weight:1000;color:#722bd0}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.admin-grid .btn{padding:16px 5px;font-size:20px}
+.admin-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pin-display{
- text-align:center;
- font-size:32px;
- letter-spacing:12px;
- padding:15px;
- background:#170e37;
- border-radius:13px;
- border:2px solid #7755af;
+  letter-spacing:12px;font-size:34px;font-weight:1000;
+  background:#f2eaff;padding:15px;border-radius:14px;margin:12px 0;
 }
-.notice{
- background:#194d55;
- border:1px solid #4ae5bc;
- padding:12px;
- border-radius:12px;
- margin:12px 0;
- color:#8dffdb;
- font-weight:bold;
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.keypad button{padding:17px;font-size:24px;font-weight:1000}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat-card{border-radius:18px;padding:17px;text-align:center;color:#fff}
+.stat-card .big{font-size:clamp(30px,7vw,48px);font-weight:1000}
+.answer-stat{background:linear-gradient(135deg,#ff8b19,#f13c75)}
+.hint-stat{background:linear-gradient(135deg,#08aeea,#5366e8)}
+.live-list{max-height:260px;overflow-y:auto}
+.live-item{
+  display:flex;gap:10px;align-items:center;padding:11px;
+  border-bottom:1px solid #eee6fa;color:#38235c;
 }
-.message{
- margin-top:10px;
- padding:10px;
- border-radius:10px;
- background:#211647;
- color:#ffe68b;
- font-size:13px;
- overflow-wrap:anywhere;
+.live-item .number{
+  background:#f0e5ff;color:#6924c4;width:34px;height:34px;
+  border-radius:50%;display:grid;place-items:center;font-weight:1000;flex-shrink:0;
 }
-.empty{text-align:center;padding:25px;color:#c5b8e7}
-footer{text-align:center;padding:15px;color:#b7a9d9;font-size:12px}
-@media(max-width:550px){
- main{padding-left:10px;padding-right:10px}
- .panel{padding:14px}
- .admin-grid{grid-template-columns:repeat(2,1fr)}
- .admin-grid button{min-height:68px}
- .podium{gap:5px}
- .podium-name{font-size:12px}
- .podium-score{font-size:23px}
- .remaining-row{grid-template-columns:35px minmax(0,1fr) auto}
- .row{gap:7px}
+.live-item strong{overflow-wrap:anywhere}
+.badge{
+  display:inline-block;padding:5px 10px;border-radius:20px;
+  background:#e9ddff;color:#6525bd;font-size:13px;font-weight:900;
+}
+.footer{text-align:center;font-size:13px;opacity:.8;padding:15px}
+@media(max-width:600px){
+  body{padding:10px}.panel{padding:16px;border-radius:20px}
+  .player-actions{gap:9px}.action-btn{min-height:115px}
+  .admin-grid{grid-template-columns:repeat(4,1fr)}
+  .admin-tools{grid-template-columns:1fr}
+  .podium-card .name{font-size:13px}
 }
 </style>
 </head>
-
 <body>
+<div class="wrap">
 <header>
- <h1>🎮 SCORE MASTER</h1>
- <p>⭐ GAME SHOW • LET'S PLAY & WIN ⭐</p>
+  <h1>🏆 SCORE MASTER</h1>
+  <p>🎉 GAME SHOW • สนุกสุดมันส์ ลุ้นทุกคะแนน 🎉</p>
+  <div id="connection" class="badge">กำลังเชื่อมต่อ...</div>
 </header>
 
-<main>
-
-<!-- LEADERBOARD -->
-<section class="panel">
- <div class="section-title">
-  <h2>🏆 LEADERBOARD</h2>
-  <span class="status"><span class="live-dot">●</span> LIVE</span>
- </div>
- <div class="muted">ตารางจัดอันดับคะแนนผู้เล่น</div>
-
- <div id="podium" class="podium">
-  <div class="empty" style="grid-column:span 3">กำลังโหลดคะแนน...</div>
- </div>
-
- <div id="remainingSection" class="hidden">
-  <div class="remaining-box">
-   <div class="section-title">
-    <b>⭐ อันดับผู้เล่นเพิ่มเติม</b>
-    <span class="muted" id="remainingCount"></span>
-   </div>
-   <div class="remaining-list" id="remainingList"></div>
-  </div>
- </div>
-
- <button id="moreButton" class="show-more hidden" onclick="toggleRemaining()">
-  ▼ ดูอันดับเพิ่มเติม
- </button>
+<!-- PLAYER LOGIN -->
+<section id="registerPanel" class="panel center">
+  <h2>🌟 เข้าร่วมเกม</h2>
+  <p class="muted">กรอกชื่อเพื่อเข้าสู่การแข่งขัน</p>
+  <input id="playerNameInput" maxlength="40" placeholder="ชื่อผู้เล่น">
+  <button class="btn purple full" id="registerBtn">🚀 เข้าสู่เกม</button>
+  <button class="btn gray small" style="margin-top:12px" id="showAdminBtn">เข้าสู่หน้าแอดมิน</button>
 </section>
 
-<!-- PLAYER REGISTRATION -->
-<section class="panel" id="registerPanel">
- <h2>👤 เข้าร่วมการแข่งขัน</h2>
- <div class="muted">กรอกชื่อเพื่อเข้าสู่ระบบ คะแนนเริ่มต้น 0 คะแนน</div>
- <input id="playerName" maxlength="35" placeholder="✨ ชื่อผู้เล่นของคุณ">
- <button class="primary" id="registerButton" onclick="registerPlayer()">
-  🚀 ลงทะเบียนผู้เล่น
- </button>
- <div id="registerMessage" class="message hidden"></div>
+<!-- PLAYER PAGE -->
+<section id="playerPanel" class="hidden">
+  <div class="panel">
+    <div class="center">
+      <div class="player-name">สวัสดี <span id="playerNameDisplay">ผู้เล่น</span> 👋</div>
+      <div class="muted">พร้อมลุยเกมแล้วหรือยัง?</div>
+    </div>
+    <div class="score-card">
+      <div class="label">⭐ คะแนนของคุณ ⭐</div>
+      <div class="score-number" id="myScore">0</div>
+      <div>คะแนน</div>
+    </div>
+
+    <h2 class="center">⚡ กดปุ่มร่วมสนุก</h2>
+    <div class="player-actions">
+      <button class="action-btn answer-btn" id="answerBtn">
+        🙋‍♂️ ตอบ
+        <span>กดให้เร็วที่สุด!</span>
+      </button>
+      <button class="action-btn hint-btn" id="hintBtn">
+        💡 ขอคำใบ้
+        <span>เมื่ออยากได้คำใบ้</span>
+      </button>
+    </div>
+    <div id="playerActionStatus" class="status-message">
+      เลือกกด “ตอบ” หรือ “ขอคำใบ้” ได้เลย
+    </div>
+    <div class="center" style="margin-top:15px">
+      <button class="btn gray small" id="playerAdminBtn">หน้าแอดมิน</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title"><h2>🏆 LEADERBOARD</h2><span class="badge">อันดับคะแนน</span></div>
+    <div id="podium" class="podium"></div>
+    <div id="remainingWrap" class="hidden">
+      <div id="remainingList" class="rank-list"></div>
+    </div>
+    <button id="toggleRanksBtn" class="btn purple full small hidden">ดูอันดับเพิ่มเติม ⬇️</button>
+  </div>
 </section>
 
-<!-- PLAYER SCORE -->
-<section class="panel hidden" id="myPanel">
- <div class="my-header">
-  <div>
-   <div class="muted">WELCOME PLAYER</div>
-   <div class="my-name" id="myName">PLAYER</div>
-   <div class="muted">PLAYER ID: <span id="myId"></span></div>
+<!-- ADMIN LOGIN -->
+<section id="adminLoginPanel" class="panel hidden center">
+  <h2>🔐 ADMIN LOGIN</h2>
+  <p class="muted">กรอกรหัส PIN 4 หลัก</p>
+  <div id="pinDisplay" class="pin-display">••••</div>
+  <div class="keypad" id="keypad">
+    <button class="btn purple" data-pin="1">1</button>
+    <button class="btn purple" data-pin="2">2</button>
+    <button class="btn purple" data-pin="3">3</button>
+    <button class="btn purple" data-pin="4">4</button>
+    <button class="btn purple" data-pin="5">5</button>
+    <button class="btn purple" data-pin="6">6</button>
+    <button class="btn purple" data-pin="7">7</button>
+    <button class="btn purple" data-pin="8">8</button>
+    <button class="btn purple" data-pin="9">9</button>
+    <button class="btn gray" data-pin="clear">ล้าง</button>
+    <button class="btn purple" data-pin="0">0</button>
+    <button class="btn pink" data-pin="enter">ตกลง</button>
   </div>
-  <button class="gray small" onclick="logoutPlayer()">ออกจากระบบ</button>
- </div>
-
- <div class="score-card">
-  <div class="score-label">🌟 YOUR TOTAL SCORE 🌟</div>
-  <strong class="score-number" id="myScore">0</strong>
-  <div class="score-unit">POINTS</div>
- </div>
- <div class="center muted" style="margin-top:12px">
-  คะแนนของคุณจะอัปเดตโดยอัตโนมัติ
- </div>
+  <p id="pinMessage" class="muted"></p>
+  <button class="btn gray small" id="backFromLogin">กลับหน้าหลัก</button>
 </section>
 
-<!-- ADMIN -->
-<section class="panel">
- <div class="section-title">
-  <h2>👑 ADMIN CONTROL</h2>
-  <button class="gold small" id="adminToggle" onclick="showAdminLogin()">
-   🔐 เข้าสู่ระบบ
-  </button>
- </div>
-
- <div id="pinPanel" class="hidden">
-  <div class="center muted">กรุณากรอก PIN 4 หลัก</div>
-  <div class="pin-display" id="pinDisplay">••••</div>
-  <div class="keypad">
-   <button onclick="pinKey('1')">1</button>
-   <button onclick="pinKey('2')">2</button>
-   <button onclick="pinKey('3')">3</button>
-   <button onclick="pinKey('4')">4</button>
-   <button onclick="pinKey('5')">5</button>
-   <button onclick="pinKey('6')">6</button>
-   <button onclick="pinKey('7')">7</button>
-   <button onclick="pinKey('8')">8</button>
-   <button onclick="pinKey('9')">9</button>
-   <button onclick="pinClear()">ลบ</button>
-   <button onclick="pinKey('0')">0</button>
-   <button class="gold" onclick="checkPin()">เข้า</button>
-  </div>
-  <div id="pinMessage" class="message hidden"></div>
- </div>
-
- <div id="adminPanel" class="hidden">
-  <div class="notice">✓ ADMIN MODE ACTIVATED</div>
-
-  <h2>🎯 เลือกผู้เล่น</h2>
-  <select id="selectedPlayer" onchange="showSelectedPlayer()">
-   <option value="">เลือกผู้เล่น</option>
-  </select>
-
-  <div class="score-card">
-   <div class="score-label">CURRENT SCORE</div>
-   <strong class="score-number" id="selectedScore" style="font-size:clamp(65px,15vw,105px)">0</strong>
-   <div class="score-unit">POINTS</div>
+<!-- ADMIN PAGE -->
+<section id="adminPanel" class="hidden">
+  <div class="panel">
+    <div class="section-title">
+      <h2>🎮 ADMIN CONTROL CENTER</h2>
+      <button class="btn gray small" id="adminLogoutBtn">ออกจากระบบ</button>
+    </div>
+    <p class="muted">จัดการคะแนนและติดตามการตอบแบบเรียลไทม์</p>
   </div>
 
-  <h2 style="margin-top:22px">➕ เพิ่ม / ➖ ลดคะแนน</h2>
-  <div class="admin-grid">
-   <button class="plus" onclick="changeScore(1)">+1</button>
-   <button class="plus" onclick="changeScore(5)">+5</button>
-   <button class="plus" onclick="changeScore(10)">+10</button>
-   <button class="plus" onclick="changeScore(20)">+20</button>
-   <button class="minus" onclick="changeScore(-1)">−1</button>
-   <button class="minus" onclick="changeScore(-5)">−5</button>
-   <button class="minus" onclick="changeScore(-10)">−10</button>
-   <button class="minus" onclick="changeScore(-20)">−20</button>
+  <div class="panel">
+    <h2>⚡ การกดตอบและขอคำใบ้</h2>
+    <div class="stat-grid">
+      <div class="stat-card answer-stat">
+        <div>🙋‍♂️ ผู้กดตอบแล้ว</div>
+        <div class="big" id="answerCount">0</div>
+        <div>คน</div>
+      </div>
+      <div class="stat-card hint-stat">
+        <div>💡 ผู้ขอคำใบ้</div>
+        <div class="big" id="hintCount">0/0</div>
+        <div>คนจากผู้เล่นทั้งหมด</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="section-title">
+        <h3>🥇 ลำดับผู้กดตอบ (เร็วที่สุดก่อน)</h3>
+        <span class="badge" id="answerRoundLabel">รอบปัจจุบัน</span>
+      </div>
+      <div id="answerQueue" class="live-list">
+        <p class="muted center">ยังไม่มีผู้กดตอบ</p>
+      </div>
+      <button class="btn pink full small" id="resetAnswersBtn" style="margin-top:12px">
+        🔄 รีเซ็ตลำดับการตอบ / เริ่มรอบใหม่
+      </button>
+    </div>
+
+    <div style="margin-top:22px">
+      <div class="section-title"><h3>💡 รายชื่อผู้ขอคำใบ้</h3></div>
+      <div id="hintQueue" class="live-list">
+        <p class="muted center">ยังไม่มีผู้ขอคำใบ้</p>
+      </div>
+      <button class="btn blue full small" id="resetHintsBtn" style="margin-top:12px">
+        🔄 รีเซ็ตคำขอคำใบ้
+      </button>
+    </div>
   </div>
 
-  <h2 style="margin-top:22px">🎲 กำหนดคะแนนเอง</h2>
-  <input id="customAmount" type="number" min="1" step="1" placeholder="กรอกจำนวนคะแนน">
-  <div class="row">
-   <button class="green" onclick="customChange(1)">เพิ่มคะแนน</button>
-   <button class="red" onclick="customChange(-1)">ลดคะแนน</button>
+  <div class="panel">
+    <h2>🎯 จัดการคะแนนผู้เล่น</h2>
+    <label><strong>เลือกผู้เล่น</strong></label>
+    <select id="adminPlayerSelect"><option value="">-- เลือกผู้เล่น --</option></select>
+    <div class="admin-grid">
+      <button class="btn green" data-change="1">+1</button>
+      <button class="btn green" data-change="5">+5</button>
+      <button class="btn green" data-change="10">+10</button>
+      <button class="btn green" data-change="20">+20</button>
+      <button class="btn red" data-change="-1">-1</button>
+      <button class="btn red" data-change="-5">-5</button>
+      <button class="btn red" data-change="-10">-10</button>
+      <button class="btn red" data-change="-20">-20</button>
+    </div>
+    <div style="margin-top:18px">
+      <label><strong>กำหนดคะแนนเพิ่ม / ลดเอง</strong></label>
+      <input id="customAmount" type="number" min="1" placeholder="ระบุจำนวนคะแนน">
+      <div class="admin-tools">
+        <button class="btn green" id="customAddBtn">➕ เพิ่มคะแนน</button>
+        <button class="btn red" id="customSubtractBtn">➖ ลดคะแนน</button>
+      </div>
+    </div>
+    <div style="margin-top:18px">
+      <label><strong>กำหนดคะแนนใหม่</strong></label>
+      <input id="setScoreInput" type="number" min="0" placeholder="คะแนนที่ต้องการ">
+      <button class="btn purple full" id="setScoreBtn">บันทึกคะแนนใหม่</button>
+    </div>
+    <div style="margin-top:18px">
+      <label><strong>เปลี่ยนชื่อผู้เล่น</strong></label>
+      <input id="renameInput" maxlength="40" placeholder="ชื่อใหม่">
+      <button class="btn blue full" id="renameBtn">บันทึกชื่อใหม่</button>
+    </div>
+    <div style="margin-top:18px">
+      <button class="btn red full" id="deletePlayerBtn">🗑️ ลบผู้เล่นที่เลือก</button>
+    </div>
   </div>
 
-  <h2 style="margin-top:23px">🛠️ จัดการผู้เล่น</h2>
-  <div class="row">
-   <button class="blue" onclick="renamePlayer()">✏️ เปลี่ยนชื่อ</button>
-   <button class="gold" onclick="setScore()">⭐ ตั้งคะแนน</button>
+  <div class="panel">
+    <div class="section-title">
+      <h2>🏅 รายชื่อและอันดับทั้งหมด</h2>
+      <button class="btn green small" id="exportBtn">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="adminLeaderboard" class="rank-list"></div>
+    <button class="btn red full" id="resetAllScoresBtn" style="margin-top:15px">
+      รีเซ็ตคะแนนผู้เล่นทุกคนเป็น 0
+    </button>
   </div>
-  <div class="row">
-   <button class="red" onclick="deletePlayer()">🗑️ ลบผู้เล่น</button>
-   <button class="blue" onclick="exportCSV()">📥 ดาวน์โหลด CSV</button>
-  </div>
-  <button class="red" style="width:100%;margin-top:12px" onclick="resetAllScores()">
-   🔄 รีเซ็ตคะแนนทุกคนเป็น 0
-  </button>
-  <button class="gray" style="width:100%;margin-top:10px" onclick="adminLogout()">
-   ออกจากระบบแอดมิน
-  </button>
-  <div id="adminMessage" class="message hidden"></div>
- </div>
 </section>
 
-</main>
-
-<footer>🎮 SCORE MASTER • GAME SHOW EDITION</footer>
+<div class="footer">SCORE MASTER • GAME SHOW EDITION</div>
+</div>
 
 <script>
-/* FIREBASE CONFIG */
+/* Firebase configuration */
 const firebaseConfig = {
- apiKey: "AIzaSyDuVWPgoJz8c7JC-X7WU6KmTHvlax014Eo",
- authDomain: "game-ae133.firebaseapp.com",
- databaseURL: "https://game-ae133-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId: "game-ae133",
- storageBucket: "game-ae133.firebasestorage.app",
- messagingSenderId: "742395707808",
- appId: "1:742395707808:web:31285f9dc6bde124f964c5",
- measurementId: "G-V2S7CG1ZDM"
+  apiKey: "AIzaSyDuVWPgoJz8c7JC-X7WU6KmTHvlax014Eo",
+  authDomain: "game-ae133.firebaseapp.com",
+  databaseURL: "https://game-ae133-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "game-ae133",
+  storageBucket: "game-ae133.firebasestorage.app",
+  messagingSenderId: "742395707808",
+  appId: "1:742395707808:web:31285f9dc6bde124f964c5",
+  measurementId: "G-V2S7CG1ZDM"
 };
 
-const ADMIN_PIN = "3006";
 firebase.initializeApp(firebaseConfig);
-
 const db = firebase.database();
-const playersRef = db.ref("scoreMaster/players");
 
-let players = {};
+const rootRef = db.ref("scoreMaster");
+const playersRef = rootRef.child("players");
+const answerRef = rootRef.child("answerBuzz");
+const hintsRef = rootRef.child("hintRequests");
+
+const ADMIN_PIN = "3006";
 let currentPlayerId = localStorage.getItem("scoreMasterPlayerId") || "";
-let pin = "";
+let currentPlayer = null;
+let players = {};
+let answerData = {};
+let hintData = {};
 let isAdmin = false;
+let pinValue = "";
 let busy = false;
-let expanded = false;
 
-/* UTILITIES */
-function safeText(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
+}[c]));
 
-function showMessage(id,text){
- const el=document.getElementById(id);
- el.textContent=text;
- el.classList.remove("hidden");
+function showOnly(id){
+  ["registerPanel","playerPanel","adminLoginPanel","adminPanel"].forEach(x=>{
+    $(x).classList.toggle("hidden",x!==id);
+  });
 }
-
-function hideMessage(id){
- document.getElementById(id).classList.add("hidden");
+function setConnection(connected){
+  $("connection").textContent = connected ? "🟢 เชื่อมต่อแล้ว" : "🔴 กำลังเชื่อมต่อใหม่...";
+  $("connection").style.background = connected ? "#d9fff0" : "#ffe1e5";
+  $("connection").style.color = connected ? "#087c56" : "#b42336";
 }
+db.ref(".info/connected").on("value",s=>setConnection(s.val()===true));
 
 function setBusy(value){
- busy=value;
- document.querySelectorAll("button").forEach(b=>{
-  b.disabled=value;
- });
-}
-
-async function runSafeAction(task,successMessage){
- if(busy)return;
- setBusy(true);
- try{
-  await task();
-  if(successMessage)showMessage("adminMessage",successMessage);
- }catch(e){
-  alert("ดำเนินการไม่สำเร็จ: "+(e.message||e));
- }finally{
-  setBusy(false);
- }
-}
-
-/* PLAYER REGISTRATION */
-async function registerPlayer(){
- if(busy)return;
- const input=document.getElementById("playerName");
- const name=input.value.trim();
-
- if(!name){
-  showMessage("registerMessage","กรุณากรอกชื่อผู้เล่น");
-  return;
- }
- if(name.length>35){
-  showMessage("registerMessage","ชื่อผู้เล่นต้องไม่เกิน 35 ตัวอักษร");
-  return;
- }
-
- setBusy(true);
- try{
-  const ref=playersRef.push();
-  await ref.set({
-   name:name,
-   score:0,
-   createdAt:firebase.database.ServerValue.TIMESTAMP
+  busy = value;
+  document.querySelectorAll("button").forEach(b=>{
+    if(b.id!=="adminLogoutBtn" && b.id!=="playerAdminBtn" && b.id!=="showAdminBtn" && b.id!=="backFromLogin"){
+      b.disabled = value;
+    }
   });
-  currentPlayerId=ref.key;
+}
+async function safeAction(action){
+  if(busy)return;
+  setBusy(true);
+  try{await action();}
+  catch(e){console.error(e);alert("ดำเนินการไม่สำเร็จ: "+(e.message||e));}
+  finally{setBusy(false);}
+}
+function selectedId(){return $("adminPlayerSelect").value;}
+function selectedPlayer(){return players[selectedId()] || null;}
+
+/* Register and restore player */
+$("registerBtn").addEventListener("click",()=>safeAction(async()=>{
+  const name=$("playerNameInput").value.trim();
+  if(!name){alert("กรุณากรอกชื่อผู้เล่น");return;}
+  const newRef=playersRef.push();
+  await newRef.set({name,score:0,createdAt:firebase.database.ServerValue.TIMESTAMP});
+  currentPlayerId=newRef.key;
   localStorage.setItem("scoreMasterPlayerId",currentPlayerId);
-  input.value="";
-  hideMessage("registerMessage");
-  render();
- }catch(e){
-  showMessage("registerMessage","ลงทะเบียนไม่สำเร็จ: "+e.message);
- }finally{
-  setBusy(false);
- }
+  $("playerNameInput").value="";
+  showOnly("playerPanel");
+  renderPlayer();
+}));
+function restorePlayer(){
+  if(!currentPlayerId)return showOnly("registerPanel");
+  playersRef.child(currentPlayerId).once("value").then(s=>{
+    if(s.exists()){showOnly("playerPanel");renderPlayer();}
+    else{
+      currentPlayerId="";localStorage.removeItem("scoreMasterPlayerId");
+      showOnly("registerPanel");
+    }
+  }).catch(()=>showOnly("registerPanel"));
 }
-
-function logoutPlayer(){
- if(busy)return;
- if(!confirm("ต้องการออกจากระบบผู้เล่นใช่หรือไม่?"))return;
- localStorage.removeItem("scoreMasterPlayerId");
- currentPlayerId="";
- render();
-}
-
-/* LEADERBOARD */
-function sortedPlayers(){
- return Object.entries(players).sort((a,b)=>{
-  const diff=(Number(b[1].score)||0)-(Number(a[1].score)||0);
-  if(diff!==0)return diff;
-  return String(a[1].name||"").localeCompare(String(b[1].name||""),"th");
- });
-}
-
-function renderLeaderboard(){
- const sorted=sortedPlayers();
- const podium=document.getElementById("podium");
- const section=document.getElementById("remainingSection");
- const moreButton=document.getElementById("moreButton");
- const list=document.getElementById("remainingList");
-
- if(!sorted.length){
-  podium.innerHTML='<div class="empty" style="grid-column:span 3">🎮 ยังไม่มีผู้เล่น<br>มาเป็นคนแรกกันเลย!</div>';
-  section.classList.add("hidden");
-  moreButton.classList.add("hidden");
-  return;
- }
-
- const top=sorted.slice(0,3);
- const order=[1,0,2];
- const medals=["🥇","🥈","🥉"];
- const classes=["first","second","third"];
-
- podium.innerHTML=order.map(i=>{
-  const item=top[i];
-  if(!item)return `<div></div>`;
-  const [id,p]=item;
-  const rank=i+1;
-  return `
-   <div class="podium-item ${classes[i]}">
-    <div class="podium-cup">${medals[i]}</div>
-    <div class="podium-rank">อันดับ ${rank}</div>
-    <div class="podium-name">${safeText(p.name||"ผู้เล่น")}</div>
-    <div class="podium-score">${Number(p.score)||0}</div>
-    <div class="podium-score-label">POINTS</div>
-   </div>`;
- }).join("");
-
- const rest=sorted.slice(3);
- if(!rest.length){
-  section.classList.add("hidden");
-  moreButton.classList.add("hidden");
-  return;
- }
-
- section.classList.remove("hidden");
- moreButton.classList.remove("hidden");
- document.getElementById("remainingCount").textContent=rest.length+" คน";
-
- list.innerHTML=rest.map(([id,p],i)=>`
-  <div class="remaining-row">
-   <div class="remaining-rank">${i+4}</div>
-   <div class="remaining-name">
-    ${safeText(p.name||"ผู้เล่น")}
-    ${id===currentPlayerId?'<div class="me-tag">★ คุณ</div>':''}
-   </div>
-   <div class="remaining-score">${Number(p.score)||0}</div>
-  </div>
- `).join("");
-
- section.classList.toggle("hidden",!expanded);
- moreButton.textContent=expanded?"▲ ซ่อนอันดับเพิ่มเติม":"▼ ดูอันดับเพิ่มเติม";
-}
-
-function toggleRemaining(){
- expanded=!expanded;
- const section=document.getElementById("remainingSection");
- section.classList.toggle("hidden",!expanded);
- document.getElementById("moreButton").textContent=
-  expanded?"▲ ซ่อนอันดับเพิ่มเติม":"▼ ดูอันดับเพิ่มเติม";
-}
-
-/* PLAYER VIEW */
-function render(){
- const me=players[currentPlayerId];
- document.getElementById("registerPanel").classList.toggle("hidden",!!me);
- document.getElementById("myPanel").classList.toggle("hidden",!me);
-
- if(me){
-  document.getElementById("myName").textContent=me.name||"PLAYER";
-  document.getElementById("myId").textContent=currentPlayerId.slice(-8).toUpperCase();
-  document.getElementById("myScore").textContent=Number(me.score)||0;
- }
- renderLeaderboard();
- updateAdminPlayers();
-}
-
-/* ADMIN LOGIN */
-function showAdminLogin(){
- document.getElementById("pinPanel").classList.remove("hidden");
- hideMessage("pinMessage");
-}
-
-function pinKey(n){
- if(busy||pin.length>=4)return;
- pin+=n;
- document.getElementById("pinDisplay").textContent=
-  "●".repeat(pin.length)+"○".repeat(4-pin.length);
- if(pin.length===4)checkPin();
-}
-
-function pinClear(){
- pin="";
- document.getElementById("pinDisplay").textContent="••••";
-}
-
-function checkPin(){
- if(pin!==ADMIN_PIN){
-  showMessage("pinMessage","PIN ไม่ถูกต้อง กรุณาลองใหม่");
-  pinClear();
-  return;
- }
- isAdmin=true;
- document.getElementById("pinPanel").classList.add("hidden");
- document.getElementById("adminPanel").classList.remove("hidden");
- document.getElementById("adminToggle").classList.add("hidden");
- updateAdminPlayers();
-}
-
-function adminLogout(){
- if(busy)return;
- isAdmin=false;
- document.getElementById("adminPanel").classList.add("hidden");
- document.getElementById("adminToggle").classList.remove("hidden");
- pinClear();
-}
-
-/* ADMIN PLAYER SELECT */
-function updateAdminPlayers(){
- const select=document.getElementById("selectedPlayer");
- const old=select.value;
- const entries=Object.entries(players);
-
- select.innerHTML=entries.length
-  ?entries.map(([id,p])=>`<option value="${safeText(id)}">${safeText(p.name||"ผู้เล่น")}</option>`).join("")
-  :'<option value="">ยังไม่มีผู้เล่น</option>';
-
- if(entries.some(([id])=>id===old))select.value=old;
- showSelectedPlayer();
-}
-
-function showSelectedPlayer(){
- const id=document.getElementById("selectedPlayer").value;
- const score=id&&players[id]?Number(players[id].score)||0:0;
- document.getElementById("selectedScore").textContent=score;
-}
-
-function selectedId(){
- if(!isAdmin){
-  alert("กรุณาเข้าสู่ระบบแอดมิน");
-  return null;
- }
- const id=document.getElementById("selectedPlayer").value;
- if(!id||!players[id]){
-  alert("กรุณาเลือกผู้เล่น");
-  return null;
- }
- return id;
-}
-
-/* SCORE UPDATE - TRANSACTION */
-async function changeScore(amount){
- const id=selectedId();
- if(!id||busy)return;
-
- await runSafeAction(async()=>{
-  const ref=playersRef.child(id);
-  const result=await ref.transaction(p=>{
-   if(!p)return;
-   const old=Number(p.score)||0;
-   p.score=Math.max(0,old+amount);
-   return p;
-  });
-
-  if(!result.committed)throw new Error("ไม่สามารถบันทึกคะแนนได้");
- });
-}
-
-async function customChange(direction){
- const input=document.getElementById("customAmount");
- const amount=Number(input.value);
-
- if(!Number.isSafeInteger(amount)||amount<=0){
-  alert("กรุณากรอกจำนวนคะแนนเป็นจำนวนเต็มที่มากกว่า 0");
-  return;
- }
-
- await changeScore(amount*direction);
- if(!busy)input.value="";
-}
-
-async function setScore(){
- const id=selectedId();
- if(!id||busy)return;
-
- const value=prompt("กรอกคะแนนใหม่ (0 ขึ้นไป)",String(players[id].score||0));
- if(value===null)return;
-
- const n=Number(value);
- if(!Number.isSafeInteger(n)||n<0){
-  alert("กรุณากรอกคะแนนเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
-  return;
- }
-
- await runSafeAction(async()=>{
-  const result=await playersRef.child(id).transaction(p=>{
-   if(!p)return;
-   p.score=n;
-   return p;
-  });
-  if(!result.committed)throw new Error("ไม่สามารถกำหนดคะแนนได้");
- });
-}
-
-async function renamePlayer(){
- const id=selectedId();
- if(!id||busy)return;
-
- const name=prompt("กรอกชื่อใหม่",players[id].name||"");
- if(name===null)return;
-
- const clean=name.trim();
- if(!clean||clean.length>35){
-  alert("ชื่อใหม่ต้องมีความยาว 1-35 ตัวอักษร");
-  return;
- }
-
- await runSafeAction(async()=>{
-  await playersRef.child(id).update({name:clean});
- });
-}
-
-async function deletePlayer(){
- const id=selectedId();
- if(!id||busy)return;
-
- const name=players[id].name||"ผู้เล่น";
- if(!confirm("ยืนยันลบผู้เล่น "+name+" ใช่หรือไม่?"))return;
-
- await runSafeAction(async()=>{
-  await playersRef.child(id).remove();
-  if(id===currentPlayerId){
-   localStorage.removeItem("scoreMasterPlayerId");
-   currentPlayerId="";
-  }
- });
-}
-
-async function resetAllScores(){
- if(!isAdmin||busy)return;
- if(!confirm("ยืนยันรีเซ็ตคะแนนผู้เล่นทุกคนเป็น 0 ใช่หรือไม่?"))return;
-
- await runSafeAction(async()=>{
-  const updates={};
-  Object.keys(players).forEach(id=>{
-   updates[id+"/score"]=0;
-  });
-  if(Object.keys(updates).length){
-   await playersRef.update(updates);
-  }
- });
-}
-
-/* EXPORT */
-function exportCSV(){
- if(!isAdmin||busy)return;
- const rows=[["อันดับ","รหัสผู้เล่น","ชื่อผู้เล่น","คะแนน"]];
- sortedPlayers().forEach(([id,p],i)=>{
-  rows.push([i+1,id,p.name||"",Number(p.score)||0]);
- });
- const csv="\uFEFF"+rows.map(row=>
-  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
- ).join("\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="SCORE-MASTER-LEADERBOARD.csv";
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-/* FIREBASE REALTIME */
 playersRef.on("value",snap=>{
- players=snap.val()||{};
+  players=snap.val()||{};
+  if(currentPlayerId && players[currentPlayerId]){
+    currentPlayer=players[currentPlayerId];
+    $("playerNameDisplay").textContent=currentPlayer.name||"ผู้เล่น";
+    $("myScore").textContent=Number(currentPlayer.score)||0;
+    renderPlayerActionButtons();
+  }
+  renderLeaderboard();
+  renderAdminPlayerSelect();
+  renderAdminLeaderboard();
+  renderAdminActivity();
+});
+function renderPlayer(){
+  currentPlayer=players[currentPlayerId];
+  if(!currentPlayer)return;
+  $("playerNameDisplay").textContent=currentPlayer.name||"ผู้เล่น";
+  $("myScore").textContent=Number(currentPlayer.score)||0;
+  renderPlayerActionButtons();
+}
 
- if(currentPlayerId&&!players[currentPlayerId]){
-  localStorage.removeItem("scoreMasterPlayerId");
-  currentPlayerId="";
- }
- render();
-},error=>{
- showMessage("registerMessage","โหลดข้อมูลไม่สำเร็จ: "+error.message);
+/* Player-only answer and hint actions */
+function playerHasAnswered(){
+  return !!(answerData && answerData.byPlayer && answerData.byPlayer[currentPlayerId]);
+}
+function playerHasRequestedHint(){
+  return !!(hintData && hintData[currentPlayerId]);
+}
+function renderPlayerActionButtons(){
+  if(!currentPlayerId || !currentPlayer)return;
+  const answered=playerHasAnswered();
+  const hinted=playerHasRequestedHint();
+  $("answerBtn").disabled=answered;
+  $("hintBtn").disabled=hinted;
+  $("answerBtn").innerHTML=answered ? "✅ กดตอบแล้ว<span>บันทึกการตอบแล้วในรอบนี้</span>" : "🙋‍♂️ ตอบ<span>กดให้เร็วที่สุด!</span>";
+  $("hintBtn").innerHTML=hinted ? "✅ ขอคำใบ้แล้ว<span>ส่งคำขอแล้วในรอบนี้</span>" : "💡 ขอคำใบ้<span>กดเพื่อขอคำใบ้</span>";
+  if(answered && hinted)$("playerActionStatus").textContent="คุณกดตอบและขอคำใบ้แล้วในรอบนี้";
+  else if(answered)$("playerActionStatus").textContent="บันทึกการกดตอบของคุณแล้ว! รอลุ้นอันดับได้เลย 🏆";
+  else if(hinted)$("playerActionStatus").textContent="ส่งคำขอคำใบ้เรียบร้อยแล้ว 💡";
+  else $("playerActionStatus").textContent="เลือกกด “ตอบ” หรือ “ขอคำใบ้” ได้เลย";
+}
+$("answerBtn").addEventListener("click",()=>safeAction(async()=>{
+  if(!currentPlayerId || !players[currentPlayerId])return alert("ไม่พบข้อมูลผู้เล่น");
+  const result=await answerRef.transaction(data=>{
+    data=data||{order:[],byPlayer:{}};
+    data.order=Array.isArray(data.order)?data.order:[];
+    data.byPlayer=data.byPlayer||{};
+    if(data.byPlayer[currentPlayerId])return;
+    const entry={
+      playerId:currentPlayerId,
+      name:players[currentPlayerId].name||"ผู้เล่น",
+      clickedAt:Date.now()
+    };
+    data.order.push(entry);
+    data.byPlayer[currentPlayerId]=true;
+    return data;
+  });
+  if(result.committed){
+    $("playerActionStatus").textContent="🎉 บันทึกเวลาการกดตอบแล้ว! คุณอยู่ในลำดับที่ "+result.snapshot.val().order.length;
+  }
+}));
+$("hintBtn").addEventListener("click",()=>safeAction(async()=>{
+  if(!currentPlayerId || !players[currentPlayerId])return alert("ไม่พบข้อมูลผู้เล่น");
+  const record={
+    name:players[currentPlayerId].name||"ผู้เล่น",
+    requestedAt:firebase.database.ServerValue.TIMESTAMP
+  };
+  await hintsRef.child(currentPlayerId).transaction(old=>old||record);
+  $("playerActionStatus").textContent="💡 ส่งคำขอคำใบ้เรียบร้อยแล้ว";
+}));
+
+/* Live answer/hint data */
+answerRef.on("value",s=>{
+  answerData=s.val()||{};
+  renderPlayerActionButtons();
+  renderAdminActivity();
+});
+hintsRef.on("value",s=>{
+  hintData=s.val()||{};
+  renderPlayerActionButtons();
+  renderAdminActivity();
 });
 
-/* CONNECTION STATUS */
-db.ref(".info/connected").on("value",snap=>{
- const connected=snap.val()===true;
- const live=document.querySelector(".live-dot");
- if(live)live.style.color=connected?"#42f5b4":"#ff657d";
+/* Leaderboard */
+function sortedPlayers(){
+  return Object.entries(players).map(([id,p])=>({id,...p,score:Number(p.score)||0}))
+    .sort((a,b)=>b.score-a.score || String(a.name).localeCompare(String(b.name),"th"));
+}
+function renderLeaderboard(){
+  const list=sortedPlayers();
+  const podium=$("podium");
+  const top=list.slice(0,3);
+  const order=[1,0,2];
+  const medals=["🥈","🥇","🥉"];
+  const classes=["second","first","third"];
+  podium.innerHTML=order.map((idx)=>{
+    const p=top[idx];
+    if(!p)return `<div class="podium-card ${classes[idx]}"><div class="medal">⭐</div><div class="rank">รอผู้เล่น</div><div class="name">---</div><div class="points">0</div></div>`;
+    return `<div class="podium-card ${classes[idx]}">
+      <div class="medal">${medals[idx]}</div><div class="rank">อันดับ ${idx+1}</div>
+      <div class="name">${escapeHTML(p.name)}</div><div class="points">${p.score}</div>
+    </div>`;
+  }).join("");
+  const rest=list.slice(3);
+  $("remainingList").innerHTML=rest.map((p,i)=>`
+    <div class="rank-row"><div class="rank-number">${i+4}</div>
+    <div class="rank-person">${escapeHTML(p.name)}</div>
+    <div class="rank-score">${p.score} คะแนน</div></div>`).join("");
+  $("toggleRanksBtn").classList.toggle("hidden",rest.length===0);
+  $("remainingWrap").classList.add("hidden");
+  $("toggleRanksBtn").textContent="ดูอันดับเพิ่มเติม ⬇️";
+  $("toggleRanksBtn").dataset.open="false";
+}
+$("toggleRanksBtn").addEventListener("click",()=>{
+  const open=$("toggleRanksBtn").dataset.open!=="true";
+  $("remainingWrap").classList.toggle("hidden",!open);
+  $("toggleRanksBtn").dataset.open=String(open);
+  $("toggleRanksBtn").textContent=open?"ซ่อนอันดับเพิ่มเติม ⬆️":"ดูอันดับเพิ่มเติม ⬇️";
 });
+
+/* Admin login */
+function openAdminLogin(){pinValue="";updatePin();$("pinMessage").textContent="";showOnly("adminLoginPanel");}
+$("showAdminBtn").addEventListener("click",openAdminLogin);
+$("playerAdminBtn").addEventListener("click",openAdminLogin);
+$("backFromLogin").addEventListener("click",()=>{
+  if(currentPlayerId && players[currentPlayerId])showOnly("playerPanel");
+  else showOnly("registerPanel");
+});
+function updatePin(){$("pinDisplay").textContent=pinValue.padEnd(4,"•");}
+$("keypad").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-pin]");
+  if(!b)return;
+  const v=b.dataset.pin;
+  if(v==="clear"){pinValue="";updatePin();return;}
+  if(v==="enter"){
+    if(pinValue===ADMIN_PIN){isAdmin=true;showOnly("adminPanel");renderAdminActivity();}
+    else{$("pinMessage").textContent="PIN ไม่ถูกต้อง กรุณาลองใหม่";pinValue="";updatePin();}
+    return;
+  }
+  if(pinValue.length<4){pinValue+=v;updatePin();}
+});
+$("adminLogoutBtn").addEventListener("click",()=>{
+  isAdmin=false;
+  if(currentPlayerId && players[currentPlayerId])showOnly("playerPanel");
+  else showOnly("registerPanel");
+});
+
+/* Admin activity monitor */
+function renderAdminActivity(){
+  if(!$("answerCount"))return;
+  const order=Array.isArray(answerData.order)?answerData.order:[];
+  const hints=Object.entries(hintData||{}).filter(([id])=>!!players[id]);
+  const total=Object.keys(players).length;
+  $("answerCount").textContent=order.length;
+  $("hintCount").textContent=hints.length+"/"+total;
+  $("answerQueue").innerHTML=order.length?order.map((entry,i)=>`
+    <div class="live-item"><div class="number">${i+1}</div>
+    <div><strong>${escapeHTML(entry.name||players[entry.playerId]?.name||"ผู้เล่น")}</strong>
+    ${i===0?'<span class="badge">เร็วที่สุด 🏆</span>':""}</div></div>
+  `).join(""):'<p class="muted center">ยังไม่มีผู้กดตอบ</p>';
+  $("hintQueue").innerHTML=hints.length?hints.map(([id,info],i)=>`
+    <div class="live-item"><div class="number">💡</div>
+    <strong>${escapeHTML(players[id]?.name||info.name||"ผู้เล่น")}</strong></div>
+  `).join(""):'<p class="muted center">ยังไม่มีผู้ขอคำใบ้</p>';
+}
+$("resetAnswersBtn").addEventListener("click",()=>safeAction(async()=>{
+  if(!confirm("ยืนยันรีเซ็ตลำดับการตอบ เพื่อเริ่มรอบใหม่หรือไม่?"))return;
+  await answerRef.set({order:[],byPlayer:{}});
+}));
+$("resetHintsBtn").addEventListener("click",()=>safeAction(async()=>{
+  if(!confirm("ยืนยันรีเซ็ตคำขอคำใบ้ทั้งหมดหรือไม่?"))return;
+  await hintsRef.remove();
+}));
+
+/* Admin player management */
+function renderAdminPlayerSelect(){
+  const select=$("adminPlayerSelect");
+  if(!select)return;
+  const old=select.value;
+  const list=Object.entries(players).map(([id,p])=>({id,...p}))
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name),"th"));
+  select.innerHTML='<option value="">-- เลือกผู้เล่น --</option>'+
+    list.map(p=>`<option value="${p.id}">${escapeHTML(p.name)} (${Number(p.score)||0} คะแนน)</option>`).join("");
+  if(players[old])select.value=old;
+}
+function renderAdminLeaderboard(){
+  const list=sortedPlayers();
+  $("adminLeaderboard").innerHTML=list.length?list.map((p,i)=>`
+    <div class="rank-row"><div class="rank-number">${i+1}</div>
+    <div class="rank-person">${escapeHTML(p.name)}</div>
+    <div class="rank-score">${p.score} คะแนน</div></div>
+  `).join(""):'<p class="muted center">ยังไม่มีผู้เล่น</p>';
+}
+async function changeScore(id,amount){
+  if(!id)return alert("กรุณาเลือกผู้เล่นก่อน");
+  const ref=playersRef.child(id).child("score");
+  await ref.transaction(current=>Math.max(0,(Number(current)||0)+amount));
+}
+document.querySelectorAll("[data-change]").forEach(btn=>{
+  btn.addEventListener("click",()=>safeAction(async()=>{
+    await changeScore(selectedId(),Number(btn.dataset.change));
+  }));
+});
+$("customAddBtn").addEventListener("click",()=>safeAction(async()=>{
+  const amount=Number($("customAmount").value);
+  if(!Number.isSafeInteger(amount)||amount<=0)return alert("กรุณาระบุจำนวนคะแนนเป็นเลขจำนวนเต็มบวก");
+  await changeScore(selectedId(),amount);$("customAmount").value="";
+}));
+$("customSubtractBtn").addEventListener("click",()=>safeAction(async()=>{
+  const amount=Number($("customAmount").value);
+  if(!Number.isSafeInteger(amount)||amount<=0)return alert("กรุณาระบุจำนวนคะแนนเป็นเลขจำนวนเต็มบวก");
+  await changeScore(selectedId(),-amount);$("customAmount").value="";
+}));
+$("setScoreBtn").addEventListener("click",()=>safeAction(async()=>{
+  const id=selectedId(),score=Number($("setScoreInput").value);
+  if(!id)return alert("กรุณาเลือกผู้เล่น");
+  if(!Number.isSafeInteger(score)||score<0)return alert("กรุณาระบุคะแนนตั้งแต่ 0 ขึ้นไป");
+  await playersRef.child(id).update({score});
+  $("setScoreInput").value="";
+}));
+$("renameBtn").addEventListener("click",()=>safeAction(async()=>{
+  const id=selectedId(),name=$("renameInput").value.trim();
+  if(!id)return alert("กรุณาเลือกผู้เล่น");
+  if(!name)return alert("กรุณากรอกชื่อใหม่");
+  await playersRef.child(id).update({name});
+  $("renameInput").value="";
+}));
+$("deletePlayerBtn").addEventListener("click",()=>safeAction(async()=>{
+  const id=selectedId();
+  if(!id)return alert("กรุณาเลือกผู้เล่น");
+  if(!confirm("ยืนยันลบผู้เล่นคนนี้ใช่หรือไม่?"))return;
+  const updates={};
+  updates["players/"+id]=null;
+  updates["answerBuzz/byPlayer/"+id]=null;
+  updates["hintRequests/"+id]=null;
+  await rootRef.update(updates);
+  if(id===currentPlayerId){
+    currentPlayerId="";localStorage.removeItem("scoreMasterPlayerId");
+    showOnly("registerPanel");
+  }
+}));
+$("resetAllScoresBtn").addEventListener("click",()=>safeAction(async()=>{
+  if(!confirm("ยืนยันรีเซ็ตคะแนนผู้เล่นทุกคนเป็น 0 หรือไม่?"))return;
+  const updates={};
+  Object.keys(players).forEach(id=>updates[id+"/score"]=0);
+  if(Object.keys(updates).length)await playersRef.update(updates);
+}));
+$("exportBtn").addEventListener("click",()=>{
+  const rows=[["อันดับ","ชื่อผู้เล่น","คะแนน"],...sortedPlayers().map((p,i)=>[i+1,p.name,p.score])];
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="score-master-leaderboard.csv";a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* Start */
+restorePlayer();
 </script>
 </body>
 </html>
